@@ -78,7 +78,7 @@ Windows では WSL で実行してください。
 * **分類器**: 文字と文字の間ごとに、そこが語の境界かどうかを、周りの文字から
   判定します。判定のモデルは、分割済みのコーパスから学習したものです。辞書は
   要らず、単位は学習に使ったコーパスの単位になります。
-* **規則**: 規則が定める語の境界で分割します。
+* **ルール**: ルールが定める語の境界で分割します。
 
 | トークナイザ | 実装の言語 | 種類 | 方式 | 表にある言語 |
 | --- | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ Windows では WSL で実行してください。
 | [kuromoji (Atilika)](https://github.com/atilika/kuromoji) | Java | 辞書 | jar に IPADIC を同梱 | 日本語 |
 | [kuromoji (Lucene)](https://lucene.apache.org/) | Java | 辞書 | Lucene の日本語の解析モジュールで、IPADIC を同梱 | 日本語 |
 | [nori (Lucene)](https://lucene.apache.org/) | Java | 辞書 | Lucene の韓国語の解析モジュールで、mecab-ko-dic を同梱 | 韓国語 |
-| [alyze](https://github.com/turbopuffer/alyze) | Rust | 辞書、規則 | Lucene の kuromoji・nori の移植と、smartcn（簡体字向けの、ICTCLAS の辞書の上の隠れマルコフモデル）の移植、UAX #29 のトークナイザ（規則） | 日本語、韓国語、中国語、英語 |
+| [alyze](https://github.com/turbopuffer/alyze) | Rust | 辞書、ルール | Lucene の kuromoji・nori の移植と、smartcn（簡体字向けの、ICTCLAS の辞書の上の隠れマルコフモデル）の移植、UAX #29 のトークナイザ（ルール） | 日本語、韓国語、中国語、英語 |
 | [kytea](https://github.com/neubig/kytea) | C++ | 分類器 | SVM かロジスティック回帰による点予測 | 日本語 |
 | [vaporetto](https://github.com/daac-tools/vaporetto) | Rust | 分類器 | 点予測で、KyTea のモデルを読む | 日本語 |
 | [rust-tinysegmenter](https://github.com/woxtu/rust-tinysegmenter) | Rust | 分類器 | TinySegmenter の Rust の実装。モデルはブースティングで学習したもので、MeCab と IPADIC と同じ単位で分割する | 日本語 |
@@ -191,7 +191,7 @@ Elasticsearch のフィルタの連鎖（`analyze`）ではなく、トークナ
 `Segmenter::segment` は呼び出しごとにメモリを確保します。また、alyze の
 kuromoji と nori はすべてのトークンの品詞や読みなどを作るのに対し、lindera
 はトークンの詳細を必要になったときに読み込みます。`alyze (UAX #29)` は
-alyze の規則ベースの単語分割（辞書を使わない DFA）で、単語境界の間の区間を
+alyze のルールベースの単語分割（辞書を使わない DFA）で、単語境界の間の区間を
 すべて報告し、ベンチマークはそのうち単語らしい区間を数えます。英語では
 基準となる値であり、litsea の学習済みの分かち書きと同じ条件の比較では
 ありません。
@@ -323,7 +323,7 @@ GNU time（`/usr/bin/time -v`）で各反復をラップして計測したベン
 適合率はそのトークナイザのトークンに対する割合、再現率はリファレンス実装または
 正解のデータのトークンに対する割合です。採点の前に、最初の文字が空白・句読点・
 記号・制御文字のトークンを両側から除きます。これは Lucene の kuromoji と nori が
-句読点を捨てる規則で、句読点を捨てるトークナイザと残すトークナイザを比べられる
+句読点を捨てるルールで、句読点を捨てるトークナイザと残すトークナイザを比べられる
 ようにするためです。割合は小数第 2 位まで示し、100.00 と示すのは完全に一致した
 ときだけです。100 % 未満で四捨五入すると 100.00 になる値は、99.99 と示します。
 
