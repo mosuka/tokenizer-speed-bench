@@ -162,57 +162,57 @@ popd
 
 pushd "./bench/lindera-ipadic-bench"
 if [ ! -d "./lindera-ipadic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-ipadic-7.0.0.zip" -O "./lindera-ipadic-7.0.0.zip"
-    unzip "./lindera-ipadic-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-ipadic-7.4.0.zip" -O "./lindera-ipadic-7.4.0.zip"
+    unzip "./lindera-ipadic-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-unidic-bench"
 if [ ! -d "./lindera-unidic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-unidic-7.0.0.zip" -O "./lindera-unidic-7.0.0.zip"
-    unzip "./lindera-unidic-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-unidic-7.4.0.zip" -O "./lindera-unidic-7.4.0.zip"
+    unzip "./lindera-unidic-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-sudachidict-bench"
 if [ ! -d "./lindera-sudachidict" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-sudachidict-7.0.0.zip" -O "./lindera-sudachidict-7.0.0.zip"
-    unzip "./lindera-sudachidict-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-sudachidict-7.4.0.zip" -O "./lindera-sudachidict-7.4.0.zip"
+    unzip "./lindera-sudachidict-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-unidic-cwj-bench"
 if [ ! -d "./lindera-unidic-cwj" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-unidic-cwj-7.0.0.zip" -O "./lindera-unidic-cwj-7.0.0.zip"
-    unzip "./lindera-unidic-cwj-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-unidic-cwj-7.4.0.zip" -O "./lindera-unidic-cwj-7.4.0.zip"
+    unzip "./lindera-unidic-cwj-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-unidic-csj-bench"
 if [ ! -d "./lindera-unidic-csj" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-unidic-csj-7.0.0.zip" -O "./lindera-unidic-csj-7.0.0.zip"
-    unzip "./lindera-unidic-csj-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-unidic-csj-7.4.0.zip" -O "./lindera-unidic-csj-7.4.0.zip"
+    unzip "./lindera-unidic-csj-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-cc-cedict-bench"
 if [ ! -d "./lindera-cc-cedict" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-cc-cedict-7.0.0.zip" -O "./lindera-cc-cedict-7.0.0.zip"
-    unzip "./lindera-cc-cedict-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-cc-cedict-7.4.0.zip" -O "./lindera-cc-cedict-7.4.0.zip"
+    unzip "./lindera-cc-cedict-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-jieba-bench"
 if [ ! -d "./lindera-jieba" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-jieba-7.0.0.zip" -O "./lindera-jieba-7.0.0.zip"
-    unzip "./lindera-jieba-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-jieba-7.4.0.zip" -O "./lindera-jieba-7.4.0.zip"
+    unzip "./lindera-jieba-7.4.0.zip"
 fi
 popd
 
 pushd "./bench/lindera-ko-dic-bench"
 if [ ! -d "./lindera-ko-dic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.0.0/lindera-ko-dic-7.0.0.zip" -O "./lindera-ko-dic-7.0.0.zip"
-    unzip "./lindera-ko-dic-7.0.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-ko-dic-7.4.0.zip" -O "./lindera-ko-dic-7.4.0.zip"
+    unzip "./lindera-ko-dic-7.4.0.zip"
 fi
 popd
 
