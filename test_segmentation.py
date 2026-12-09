@@ -4,6 +4,8 @@
 Run from the repository root: python3 -B -m unittest test_segmentation
 """
 
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -387,6 +389,41 @@ class AgreementTablesTest(unittest.TestCase):
         self.assertEqual([row[2] for row in rows], ['100.00', '40.00', '40.00', '0.00'])
 
 
+class GoldSeriesTest(unittest.TestCase):
+    def test_the_bindings_are_left_out_and_the_others_keep_their_order(self):
+        stats = types.SimpleNamespace(
+            CORPUS_JA='ja.txt', CORPUS_KO='ko.txt', CORPUS_ZH='zh.txt', CORPUS_EN='en.txt',
+            RE_DICT=[('mecab', None, 'ja.txt'), ('lindera-python', None, 'ja.txt'),
+                     ('lindera-ko-dic', None, 'ko.txt'), ('lindera-ipadic', None, 'ja.txt'),
+                     ('lindera-c', None, 'ja.txt')])
+        self.assertEqual(segmentation.gold_series(stats, 'ja'), ['mecab', 'lindera-ipadic'])
+        self.assertEqual(segmentation.gold_series(stats, 'ko'), ['lindera-ko-dic'])
+        self.assertEqual(segmentation.gold_series(stats, 'zh'), [])
+
+    def test_the_japanese_table_has_lindera_ipadic_and_no_binding(self):
+        series = segmentation.gold_series(segmentation.load_stats(), 'ja')
+        self.assertIn('lindera-ipadic', series)
+        self.assertEqual([name for name in series if name in segmentation.BINDINGS], [])
+
+    def test_gold_tables_have_no_row_for_a_binding(self):
+        gold = gold_set('ja-pud')
+        names = ['lindera-ipadic', 'lindera-python']
+        with tempfile.TemporaryDirectory() as d:
+            write(d, gold.file, JAPANESE)
+            os.mkdir(os.path.join(d, 'ud'))
+            for name in names:
+                write(d, os.path.join('ud', f'{name}.txt'), '国際\n連合\nで\n猫\nを\n見\nた\n。\n\n')
+            stats = types.SimpleNamespace(CORPUS_JA='ja', CORPUS_KO='ko', CORPUS_ZH='zh', CORPUS_EN='en',
+                                          RE_DICT=[(name, None, 'ja') for name in names])
+            display = {name: (name, 'ipadic') for name in names}
+            with unittest.mock.patch.object(segmentation, 'GOLD_SETS', [gold]), \
+                    unittest.mock.patch.object(segmentation, 'DISPLAY', display), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                table = segmentation.gold_tables(stats, d, d)
+        rows = [line.split(' | ')[0] for line in table if line.startswith('| ')][2:]
+        self.assertEqual(rows, ['| lindera-ipadic'])
+
+
 class SeriesTest(unittest.TestCase):
     def test_every_series_has_a_display_name_and_a_language(self):
         stats = segmentation.load_stats()
@@ -396,6 +433,14 @@ class SeriesTest(unittest.TestCase):
         for _, reference, others in segmentation.AGREEMENT_GROUPS:
             for name in [reference] + others:
                 self.assertIn(name, languages)
+
+    def test_every_binding_is_a_series_compared_with_lindera_ipadic(self):
+        names = [name for name, _, _ in segmentation.load_stats().RE_DICT]
+        for binding in segmentation.BINDINGS:
+            self.assertIn(binding, names)
+        compared = [name for _, reference, others in segmentation.AGREEMENT_GROUPS
+                    if reference == 'lindera-ipadic' for name in others]
+        self.assertEqual(sorted(compared), sorted(segmentation.BINDINGS))
 
     def test_every_gold_set_has_rows_a_text_file_and_column_names(self):
         languages = set(segmentation.series_languages(segmentation.load_stats()).values())

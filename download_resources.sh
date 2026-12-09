@@ -5,6 +5,7 @@ set -eux
 which wget
 which gunzip
 which unzip
+which php
 
 # Checks "<sha256>  <file>" lines read from stdin, with sha256sum (GNU
 # coreutils on Linux) or shasum (macOS).
@@ -220,6 +221,43 @@ pushd "./bench/lindera-jumandic-bench"
 if [ ! -d "./lindera-jumandic" ]; then
     wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-jumandic-7.4.0.zip" -O "./lindera-jumandic-7.4.0.zip"
     unzip "./lindera-jumandic-7.4.0.zip"
+fi
+popd
+
+# lindera's C API, for the C and Go benches: the release archive of this
+# platform, with lindera.h, the shared and the static library and their
+# pkg-config files, extracted to ./thirdparty/lindera-c.
+pushd "./thirdparty"
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) lindera_c_target=x86_64-unknown-linux-gnu ;;
+    Linux-aarch64) lindera_c_target=aarch64-unknown-linux-gnu ;;
+    Darwin-arm64) lindera_c_target=aarch64-apple-darwin ;;
+    Darwin-x86_64) lindera_c_target=x86_64-apple-darwin ;;
+    *) echo "lindera publishes no C library for $(uname -s) $(uname -m)" >&2; exit 1 ;;
+esac
+if [ ! -d "./lindera-c" ]; then
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-c-${lindera_c_target}-7.4.0.zip" -O "./lindera-c-${lindera_c_target}-7.4.0.zip"
+    rm -rf "./lindera-c-${lindera_c_target}-7.4.0"
+    unzip "./lindera-c-${lindera_c_target}-7.4.0.zip"
+    mv "./lindera-c-${lindera_c_target}-7.4.0" "./lindera-c"
+fi
+popd
+
+# lindera's PHP extension, as lindera builds it for PIE: the zip that matches
+# the version and the thread safety of the local php, extracted to ./ext.
+pushd "./bench/lindera-php-bench"
+if [ ! -f "./ext/lindera.so" ]; then
+    php_version=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')
+    php_thread=$(php -r 'echo PHP_ZTS ? "zts" : "nts";')
+    case "$(uname -s)-$(uname -m)" in
+        Linux-x86_64) php_platform=x86_64-linux-glibc ;;
+        Linux-aarch64) php_platform=arm64-linux-glibc ;;
+        Darwin-arm64) php_platform=arm64-darwin-bsdlibc ;;
+        *) echo "lindera publishes no PHP extension for $(uname -s) $(uname -m)" >&2; exit 1 ;;
+    esac
+    php_zip="php_lindera-v7.4.0_php${php_version}-${php_platform}-${php_thread}.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/${php_zip}" -O "./${php_zip}"
+    unzip "./${php_zip}" -d "./ext"
 fi
 popd
 

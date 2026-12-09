@@ -8,6 +8,12 @@ which autoreconf
 which libtool
 which make
 which mvn
+which gcc
+which pkg-config
+which go
+which dotnet
+which python3
+which gem
 
 # Build thirdparty libraries
 
@@ -227,4 +233,45 @@ popd
 
 pushd "./bench/alyze-uax29-bench"
 cargo build --release
+popd
+
+# lindera's bindings. run_all.sh gives them the dictionary of the
+# lindera-ipadic bench.
+
+# C: the shared library of ./thirdparty/lindera-c, found with pkg-config. The
+# rpath lets the executable find it at run time (on macOS, the library names
+# itself @rpath/liblindera.dylib).
+pushd "./bench/lindera-c-bench"
+lindera_c_lib=$(cd ../.. && pwd)/thirdparty/lindera-c/lib
+gcc -std=c11 -O3 ./main.c $(PKG_CONFIG_PATH=$lindera_c_lib/pkgconfig pkg-config --cflags --libs lindera) -Wl,-rpath,$lindera_c_lib
+popd
+
+# Go: lindera-go links the static library of the same archive, which
+# pkg-config finds as lindera-static.
+pushd "./bench/lindera-go-bench"
+PKG_CONFIG_PATH=$(cd ../.. && pwd)/thirdparty/lindera-c/lib/pkgconfig go build -o lindera-go-bench .
+popd
+
+# Java: the jar of dev.lindera:lindera holds the native library.
+pushd "./bench/lindera-java-bench"
+mvn compile
+mvn dependency:build-classpath -Dmdep.outputFile=classpath.txt
+popd
+
+# .NET: the package Lindera holds the native library. No build server is
+# started, so that none stays behind while run_all.sh measures.
+pushd "./bench/lindera-dotnet-bench"
+dotnet build -c Release --disable-build-servers
+popd
+
+# Python: the wheel of lindera, in a virtual environment of its own.
+pushd "./bench/lindera-python-bench"
+python3 -m venv .venv
+./.venv/bin/pip install -r requirements.txt
+popd
+
+# Ruby: lindera is a source gem, which builds its extension with Rust (and
+# needs Ruby's headers and libclang); it is installed in ./gems.
+pushd "./bench/lindera-ruby-bench"
+gem install --install-dir ./gems --no-document lindera -v 7.4.0
 popd

@@ -323,6 +323,13 @@ DISPLAY = {
     'lindera-cc-cedict': ('lindera', 'cc-cedict'),
     'lindera-jieba': ('lindera', 'jieba'),
     'lindera-ko-dic': ('lindera', 'ko-dic'),
+    'lindera-c': ('lindera (C)', 'ipadic'),
+    'lindera-go': ('lindera (Go)', 'ipadic'),
+    'lindera-java': ('lindera (Java)', 'ipadic'),
+    'lindera-dotnet': ('lindera (.NET)', 'ipadic'),
+    'lindera-python': ('lindera (Python)', 'ipadic'),
+    'lindera-php': ('lindera (PHP)', 'ipadic'),
+    'lindera-ruby': ('lindera (Ruby)', 'ipadic'),
     'sudachi-a': ('sudachi (mode A)', 'sudachi-dictionary-20261015-core'),
     'sudachi-b': ('sudachi (mode B)', 'sudachi-dictionary-20261015-core'),
     'sudachi-c': ('sudachi (mode C)', 'sudachi-dictionary-20261015-core'),
@@ -347,6 +354,12 @@ DISPLAY = {
     'alyze-uax29': ('alyze (UAX #29)', '-'),
 }
 
+# lindera's bindings call the same Rust code with the same dictionary as
+# 'lindera-ipadic'. Their agreement group shows that they segment as it does,
+# and the UD tables leave them out rather than repeat its scores.
+BINDINGS = ['lindera-c', 'lindera-go', 'lindera-java', 'lindera-dotnet', 'lindera-python', 'lindera-php',
+            'lindera-ruby']
+
 # (title, reference series, other series), scored on the speed corpora.
 AGREEMENT_GROUPS = [
     ('IPADIC', 'mecab-ipadic-2_7_0',
@@ -361,6 +374,7 @@ AGREEMENT_GROUPS = [
     ('SudachiDict 20261015 core, mode B', 'sudachi-b', ['sudachi.rs-b']),
     ('SudachiDict 20261015 core, mode C', 'sudachi-c', ['sudachi.rs-c']),
     ('KyTea model jp-0.4.7-5', 'kytea', ['vaporetto']),
+    ('lindera bindings, IPADIC', 'lindera-ipadic', BINDINGS),
 ]
 
 
@@ -431,6 +445,13 @@ def series_languages(stats) -> dict[str, str]:
     """series -> language code, from stats.py's corpora."""
     language = {stats.CORPUS_JA: 'ja', stats.CORPUS_KO: 'ko', stats.CORPUS_ZH: 'zh', stats.CORPUS_EN: 'en'}
     return {name: language[corpus] for name, _, corpus in stats.RE_DICT}
+
+
+def gold_series(stats, language: str) -> list[str]:
+    """The series that the UD table of a language scores: those of the
+    language but lindera's bindings, in the order of stats.py."""
+    languages = series_languages(stats)
+    return [name for name, _, _ in stats.RE_DICT if languages[name] == language and name not in BINDINGS]
 
 
 def corpus_lines(path: str) -> list[str]:
@@ -616,19 +637,16 @@ def gold_columns(gold: GoldSet, scores: GoldScores) -> list[tuple[str, float]]:
 
 
 def gold_tables(stats, gold_dir: str, segmentation_dir: str) -> list[str]:
-    """The accuracy tables, one per gold set, every row of its language,
-    sorted by the F1 of the first layer. The tokens are in
-    <segmentation dir>/ud."""
-    languages = series_languages(stats)
+    """The accuracy tables, one per gold set, every row of its language but
+    lindera's bindings (see gold_series), sorted by the F1 of the first
+    layer. The tokens are in <segmentation dir>/ud."""
     out = []
     for gold in GOLD_SETS:
         sentences, note = read_gold(gold_dir, gold)
         print(f'{gold.key}: {len(sentences)} sentences; {note}', file=sys.stderr)
         lines = [sentence.text for sentence in sentences]
         rows = []
-        for name, _, _ in stats.RE_DICT:
-            if languages[name] != gold.language:
-                continue
+        for name in gold_series(stats, gold.language):
             blocks = blocks_for(lines, os.path.join(segmentation_dir, 'ud', name + '.txt'))
             scores = score_gold(gold, sentences, blocks)
             for count, failures in scores.failures().items():
