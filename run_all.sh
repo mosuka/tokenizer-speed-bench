@@ -70,6 +70,8 @@ do
 
     LD_LIBRARY_PATH=$PWD/thirdparty/mecab/tmpusr/lib measure_rss "mecab-unidic-202512" ./bench/mecab-unidic-202512-bench/a.out < $INPUT_DATA
 
+    LD_LIBRARY_PATH=$PWD/thirdparty/mecab/tmpusr/lib measure_rss "mecab-jumandic-7_0" ./bench/mecab-jumandic-7_0-bench/a.out < $INPUT_DATA
+
     LD_LIBRARY_PATH=$PWD/thirdparty/mecab/tmpusr/lib measure_rss "mecab-ko-dic-2_1_1" ./bench/mecab-ko-dic-2_1_1-bench/a.out < $INPUT_DATA_KO
 
     LD_LIBRARY_PATH=$PWD/thirdparty/mecab-ko/tmpusr/lib measure_rss "mecab-ko-ko-dic-2_1_1" ./bench/mecab-ko-ko-dic-2_1_1-bench/a.out < $INPUT_DATA_KO
@@ -95,6 +97,8 @@ do
     measure_rss "lindera-unidic-cwj" ./bench/lindera-unidic-cwj-bench/target/release/lindera-unidic-cwj-bench < $INPUT_DATA
 
     measure_rss "lindera-unidic-csj" ./bench/lindera-unidic-csj-bench/target/release/lindera-unidic-csj-bench < $INPUT_DATA
+
+    measure_rss "lindera-jumandic" ./bench/lindera-jumandic-bench/target/release/lindera-jumandic-bench < $INPUT_DATA
 
     measure_rss "lindera-cc-cedict" ./bench/lindera-cc-cedict-bench/target/release/lindera-cc-cedict-bench < $INPUT_DATA_ZH
 

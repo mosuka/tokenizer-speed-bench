@@ -23,6 +23,28 @@ make
 make install
 popd
 
+# mecab-jumandic 7.0-20130310, which lindera's jumandic is built from. Its
+# sources are in UTF-8, but six lines of AuxV.csv end in the middle of a
+# character, and MeCab would output those words as tokens that split a
+# character. lindera skips the lines that are not valid UTF-8, and so does this
+# build, so that MeCab and lindera read the same words: the sources are copied
+# to ./thirdparty/mecab-jumandic, leaving the submodule unchanged, and those
+# lines are removed from the copy. The dictionary is installed into the dicdir
+# of mecab-config, next to ipadic.
+rm -rf "./thirdparty/mecab-jumandic"
+cp -Rp "./thirdparty/mecab/mecab-jumandic" "./thirdparty/mecab-jumandic"
+pushd "./thirdparty/mecab-jumandic"
+for csv in ./*.csv; do
+    perl -ne 'print if utf8::decode(my $line = $_)' "$csv" > "$csv.valid"
+    echo "$csv: $(($(wc -l < "$csv") - $(wc -l < "$csv.valid"))) lines that are not valid UTF-8 removed"
+    mv "$csv.valid" "$csv"
+done
+./configure --with-charset=utf-8 --prefix=$(cd ../mecab && pwd)/tmpusr --with-mecab-config=../mecab/mecab/mecab-config
+make clean
+make
+make install
+popd
+
 pushd "./thirdparty/kytea"
 # Homebrew installs GNU libtool's libtoolize as glibtoolize on macOS, and
 # /usr/bin/libtool there is Apple's unrelated tool.
@@ -74,6 +96,10 @@ pushd "./bench/mecab-unidic-202512-bench"
 LIBRARY_PATH=$(cd ../.. && pwd)/thirdparty/mecab/tmpusr/lib g++ -std=c++11 -O3 ./main.cc -I../../thirdparty/mecab/tmpusr/include -lmecab
 popd
 
+pushd "./bench/mecab-jumandic-7_0-bench"
+LIBRARY_PATH=$(cd ../.. && pwd)/thirdparty/mecab/tmpusr/lib g++ -std=c++11 -O3 ./main.cc -I../../thirdparty/mecab/tmpusr/include -lmecab
+popd
+
 pushd "./bench/mecab-ko-dic-2_1_1-bench"
 LIBRARY_PATH=$(cd ../.. && pwd)/thirdparty/mecab/tmpusr/lib g++ -std=c++11 -O3 ./main.cc -I../../thirdparty/mecab/tmpusr/include -lmecab
 popd
@@ -107,6 +133,10 @@ cargo build --release
 popd
 
 pushd "./bench/lindera-unidic-csj-bench"
+cargo build --release
+popd
+
+pushd "./bench/lindera-jumandic-bench"
 cargo build --release
 popd
 

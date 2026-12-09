@@ -216,6 +216,13 @@ if [ ! -d "./lindera-ko-dic" ]; then
 fi
 popd
 
+pushd "./bench/lindera-jumandic-bench"
+if [ ! -d "./lindera-jumandic" ]; then
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-jumandic-7.4.0.zip" -O "./lindera-jumandic-7.4.0.zip"
+    unzip "./lindera-jumandic-7.4.0.zip"
+fi
+popd
+
 pushd "./bench/vibrato-bench"
 if [ ! -d "ipadic-mecab-2_7_0" ]; then
     wget https://github.com/daac-tools/vibrato/releases/download/v0.5.0/ipadic-mecab-2_7_0.tar.xz
