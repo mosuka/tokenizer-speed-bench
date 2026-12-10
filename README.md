@@ -99,6 +99,7 @@ three ways:
 | [kuromoji (Lucene)](https://lucene.apache.org/) | Java | Dictionary | Lucene's Japanese analysis module, IPADIC bundled | Japanese |
 | [nori (Lucene)](https://lucene.apache.org/) | Java | Dictionary | Lucene's Korean analysis module, mecab-ko-dic bundled | Korean |
 | [alyze](https://github.com/turbopuffer/alyze) | Rust | Dictionary, rules | Ports of Lucene's kuromoji and nori, and of smartcn (a hidden Markov model over the ICTCLAS dictionary, for simplified Chinese); a UAX #29 tokenizer (rules) | Japanese, Korean, Chinese, English |
+| [jieba-rs](https://github.com/messense/jieba-rs) | Rust | Dictionary | A Rust implementation of jieba: the cost of a word comes from its frequency in the dictionary (there are no connection costs), and a hidden Markov model (HMM) segments the runs of characters that the dictionary does not cover | Chinese |
 | [kytea](https://github.com/neubig/kytea) | C++ | Classifier | Pointwise prediction with SVM or logistic regression | Japanese |
 | [vaporetto](https://github.com/daac-tools/vaporetto) | Rust | Classifier | Pointwise prediction; reads KyTea's models | Japanese |
 | [rust-tinysegmenter](https://github.com/woxtu/rust-tinysegmenter) | Rust | Classifier | A Rust implementation of TinySegmenter, whose model is learned by boosting and splits as MeCab with IPADIC does | Japanese |
@@ -187,7 +188,7 @@ readings), as the Rust row, which calls `Segmenter::segment`, does not read
 them either; the difference from the Rust row is thus the cost of the binding,
 such as passing the text and the tokens between the languages. In the
 Japanese table, `lindera (C)` is as fast as the Rust row (the difference is
-within the standard deviation of both), and the other bindings are 5 % (Go)
+within the standard deviation of both), and the other bindings are 4 % (Go)
 to 37 % (Java) slower. The bindings segment exactly as the Rust crate does:
 their agreement table shows it, and the UD tables leave them out.
 
@@ -237,6 +238,28 @@ between word boundaries, and the bench counts the word-like ones. On English it
 is a baseline, not a like-for-like comparison with litsea's learned
 segmenter.
 
+`jieba-rs` 0.12.0 is a Rust implementation of jieba. The bench calls `cut`
+with the HMM on, as jieba's `cut` does by default; `cut_all` and
+`cut_for_search`, which output overlapping words for search indexes, are not
+measured. jieba-rs is measured with two dictionaries: `dict.txt`, jieba's
+default dictionary (349,045 words in simplified script), which jieba-rs
+embeds, and `dict.txt.big` of jieba v0.42.1, which jieba offers for
+traditional Chinese, the script of the corpus and of UD_Chinese-PUD: it holds
+all but one of the words of `dict.txt` and 234,409 more, such as their
+traditional forms (們 appears in 63 of its words, and in 1 of those of
+`dict.txt`). `download_resources.sh` fetches `dict.txt.big` and checks its
+SHA-256, and the bench reads it with `Jieba::with_dict`. jieba-rs keeps its
+embedded dictionary in a layout made for it, and reads any other dictionary
+into a generic layout. In a separate program, 20 alternating runs that each
+timed the first loop over the corpus, as the bench does, took (medians) 1.78
+times as long with `dict.txt.big` as with the embedded dictionary, and 1.47
+times as long with `dict.txt` read by `Jieba::with_dict`, which writes the same
+tokens as the embedded one: most of the difference between the two rows comes
+from the layout. In the later loops of the same runs, `dict.txt.big` was no
+slower than `dict.txt` read the same way. Without the HMM, the embedded
+dictionary splits the traditional words it does not have into single
+characters (將相 into 將 and 相), so that setting is not measured.
+
 `kuromoji (Atilika)` is Atilika's Kuromoji
 (`com.atilika.kuromoji:kuromoji-ipadic` 0.9.0) with the IPADIC its jar
 bundles; the bench calls `new Tokenizer()`, and its tokens include
@@ -267,7 +290,10 @@ tokenizers that embed their dictionary in the executable, it is the size of
 the embedded data: vaporetto's predictor, which its build script converts from
 the KyTea model, and alyze's dictionary files, which its build script
 downloads from alyze's GitHub release and checks against a SHA-256 (the
-archive without licenses and notices). 1 MB is 1,048,576 bytes. Peak Memory is
+archive without licenses and notices), and jieba-rs's `dict.txt` and HMM model
+(`hmm.model` of `jieba-macros`, which a macro turns into tables when jieba-rs
+compiles). The `dict.txt.big` row of jieba-rs counts that file, which the
+bench opens, and the embedded HMM model. 1 MB is 1,048,576 bytes. Peak Memory is
 the maximum resident set size (RSS) of the whole benchmark process, measured
 with GNU time (`/usr/bin/time -v`) around each iteration; it therefore includes
 dictionary loading, not just the segmentation loop that Speed measures. Every
@@ -291,70 +317,72 @@ column across tokenizers with these differences in mind.
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| vaporetto | 0.7.0 | kytea jp-0.4.7-5.mod | 80.6 MB | 24,367,108 | 1,254,161 | 188.6 MB |
-| litsea (japanese) | 0.16.0 | japanese.model | 1.1 MB | 16,611,225 | 768,316 | 12.0 MB |
-| litsea (japanese, two-stage) | 0.16.0 | japanese_pos.model | 5.4 MB | 8,061,776 | 350,591 | 44.9 MB |
-| vibrato | 0.5.3 | ipadic-mecab-2.7.0 | 45.6 MB | 7,781,114 | 266,830 | 68.7 MB |
-| lindera (C) | 7.4.0 | ipadic | 45.3 MB | 6,673,184 | 310,964 | 19.9 MB |
-| lindera | 7.4.0 | ipadic | 45.3 MB | 6,547,678 | 329,380 | 18.3 MB |
-| mecab | thirdparty submodule | ipadic 2.7.0 | 50.5 MB | 6,243,594 | 301,224 | 33.0 MB |
-| lindera (Go) | 7.4.0 | ipadic | 45.3 MB | 6,218,894 | 379,294 | 27.2 MB |
-| lindera (Python) | 7.4.0 | ipadic | 45.3 MB | 5,975,791 | 345,823 | 28.4 MB |
-| lindera (PHP) | 7.4.0 | ipadic | 45.3 MB | 5,922,554 | 282,087 | 37.4 MB |
-| lindera (Ruby) | 7.4.0 | ipadic | 45.3 MB | 5,130,831 | 159,551 | 38.9 MB |
-| lindera (.NET) | 7.4.0 | ipadic | 45.3 MB | 4,737,041 | 190,765 | 60.2 MB |
-| alyze (kuromoji) | 0.2.0 | ipadic (embedded) | 12.5 MB | 4,481,722 | 190,066 | 18.0 MB |
-| lindera | 7.4.0 | unidic | 189.9 MB | 4,445,939 | 217,062 | 89.5 MB |
-| lindera (Java) | 7.4.0 | ipadic | 45.3 MB | 4,137,593 | 119,849 | 157.7 MB |
-| vibrato | 0.5.3 | unidic-cwj-3.1.1 | 684.2 MB | 3,893,439 | 217,151 | 723.4 MB |
-| lindera | 7.4.0 | sudachidict | 564.9 MB | 3,503,130 | 152,026 | 153.5 MB |
-| lindera | 7.4.0 | jumandic | 124.8 MB | 3,451,122 | 134,739 | 31.9 MB |
-| mecab | thirdparty submodule | jumandic 7.0-20130310 | 137.0 MB | 3,072,243 | 115,180 | 62.1 MB |
-| rust-tinysegmenter | 0.1.1 | - | - | 2,725,053 | 64,459 | 3.8 MB |
-| kuromoji (Lucene) | 10.6.0 | ipadic (bundled) | 8.7 MB | 2,567,611 | 63,666 | 111.0 MB |
-| kytea | thirdparty submodule | jp-0.4.7-5.mod | 122.3 MB | 2,560,340 | 43,858 | 736.5 MB |
-| kuromoji (Atilika) | kuromoji-ipadic 0.9.0 | ipadic (bundled) | 31.9 MB | 2,242,453 | 61,618 | 340.4 MB |
-| mecab | thirdparty submodule | unidic-cwj-3.1.1 | 691.0 MB | 2,193,539 | 77,969 | 355.3 MB |
-| lindera | 7.4.0 | unidic-cwj | 1,244.3 MB | 1,870,838 | 54,929 | 967.8 MB |
-| lindera | 7.4.0 | unidic-csj | 1,264.6 MB | 1,866,802 | 61,560 | 987.0 MB |
-| sudachi.rs (mode C) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,751,193 | 55,682 | 173.5 MB |
-| sudachi.rs (mode B) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,665,186 | 42,710 | 176.3 MB |
-| sudachi.rs (mode A) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,641,902 | 45,094 | 176.3 MB |
-| vibrato | 0.5.3 | unidic-cwj-3.1.1+compact-dual | 286.4 MB | 1,561,763 | 43,241 | 325.8 MB |
-| mecab | thirdparty submodule | unidic-cwj-202512 | 1,252.8 MB | 1,429,201 | 55,491 | 460.3 MB |
-| sudachi (mode C) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 775,520 | 23,643 | 563.6 MB |
-| sudachi (mode B) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 774,883 | 21,003 | 562.3 MB |
-| sudachi (mode A) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 774,783 | 21,233 | 565.4 MB |
+| vaporetto | 0.7.0 | kytea jp-0.4.7-5.mod | 80.6 MB | 24,560,751 | 1,327,067 | 188.6 MB |
+| litsea (japanese) | 0.16.0 | japanese.model | 1.1 MB | 16,761,873 | 598,160 | 12.0 MB |
+| litsea (japanese, two-stage) | 0.16.0 | japanese_pos.model | 5.4 MB | 8,069,571 | 269,361 | 44.9 MB |
+| vibrato | 0.5.3 | ipadic-mecab-2.7.0 | 45.6 MB | 7,772,935 | 176,690 | 68.7 MB |
+| lindera (C) | 7.4.0 | ipadic | 45.3 MB | 6,676,631 | 269,290 | 19.8 MB |
+| lindera | 7.4.0 | ipadic | 45.3 MB | 6,582,152 | 304,457 | 18.4 MB |
+| mecab | thirdparty submodule | ipadic 2.7.0 | 50.5 MB | 6,301,678 | 215,116 | 33.0 MB |
+| lindera (Go) | 7.4.0 | ipadic | 45.3 MB | 6,295,164 | 286,477 | 27.1 MB |
+| lindera (Python) | 7.4.0 | ipadic | 45.3 MB | 6,004,597 | 303,241 | 28.3 MB |
+| lindera (PHP) | 7.4.0 | ipadic | 45.3 MB | 5,876,266 | 248,928 | 37.5 MB |
+| lindera (Ruby) | 7.4.0 | ipadic | 45.3 MB | 5,134,332 | 129,207 | 38.8 MB |
+| lindera (.NET) | 7.4.0 | ipadic | 45.3 MB | 4,742,408 | 129,494 | 60.6 MB |
+| lindera | 7.4.0 | unidic | 189.9 MB | 4,492,649 | 186,327 | 89.5 MB |
+| alyze (kuromoji) | 0.2.0 | ipadic (embedded) | 12.5 MB | 4,488,573 | 161,978 | 18.0 MB |
+| lindera (Java) | 7.4.0 | ipadic | 45.3 MB | 4,126,176 | 104,991 | 157.7 MB |
+| vibrato | 0.5.3 | unidic-cwj-3.1.1 | 684.2 MB | 3,916,410 | 140,055 | 723.4 MB |
+| lindera | 7.4.0 | sudachidict | 564.9 MB | 3,535,035 | 128,786 | 152.4 MB |
+| lindera | 7.4.0 | jumandic | 124.8 MB | 3,497,334 | 121,469 | 31.7 MB |
+| mecab | thirdparty submodule | jumandic 7.0-20130310 | 137.0 MB | 3,110,796 | 67,859 | 61.7 MB |
+| rust-tinysegmenter | 0.1.1 | - | - | 2,727,482 | 55,802 | 3.8 MB |
+| kytea | thirdparty submodule | jp-0.4.7-5.mod | 122.3 MB | 2,559,409 | 34,863 | 736.4 MB |
+| kuromoji (Lucene) | 10.6.0 | ipadic (bundled) | 8.7 MB | 2,556,940 | 52,392 | 110.8 MB |
+| kuromoji (Atilika) | kuromoji-ipadic 0.9.0 | ipadic (bundled) | 31.9 MB | 2,231,371 | 56,192 | 340.9 MB |
+| mecab | thirdparty submodule | unidic-cwj-3.1.1 | 691.0 MB | 2,174,333 | 46,898 | 354.4 MB |
+| lindera | 7.4.0 | unidic-csj | 1,264.6 MB | 1,936,406 | 44,901 | 987.4 MB |
+| lindera | 7.4.0 | unidic-cwj | 1,244.3 MB | 1,885,871 | 41,818 | 967.7 MB |
+| sudachi.rs (mode C) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,746,766 | 38,488 | 173.4 MB |
+| sudachi.rs (mode B) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,660,387 | 43,375 | 176.2 MB |
+| sudachi.rs (mode A) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,642,874 | 29,407 | 176.1 MB |
+| vibrato | 0.5.3 | unidic-cwj-3.1.1+compact-dual | 286.4 MB | 1,566,363 | 25,372 | 325.8 MB |
+| mecab | thirdparty submodule | unidic-cwj-202512 | 1,252.8 MB | 1,449,137 | 28,461 | 459.5 MB |
+| sudachi (mode C) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 772,657 | 19,712 | 561.3 MB |
+| sudachi (mode B) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 771,645 | 18,599 | 563.2 MB |
+| sudachi (mode A) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 768,656 | 18,894 | 564.3 MB |
 
 ### Korean (`mujeong.txt`, 320,850 characters)
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| litsea (korean) | 0.16.0 | korean.model | 0.1 MB | 23,870,524 | 1,017,316 | 4.2 MB |
-| litsea (korean, two-stage) | 0.16.0 | korean_pos.model | 3.9 MB | 7,551,750 | 296,976 | 32.3 MB |
-| lindera | 7.4.0 | ko-dic | 81.6 MB | 3,445,714 | 78,783 | 83.3 MB |
-| mecab | thirdparty submodule | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 3,351,326 | 134,573 | 67.7 MB |
-| alyze (nori) | 0.2.0 | mecab-ko-dic (embedded) | 43.2 MB | 2,570,622 | 91,843 | 47.0 MB |
-| mecab-ko | 0.996-ko-0.9.2 | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 1,632,328 | 90,309 | 67.7 MB |
-| nori (Lucene) | 10.6.0 | mecab-ko-dic (bundled) | 23.9 MB | 1,333,410 | 44,818 | 157.9 MB |
+| litsea (korean) | 0.16.0 | korean.model | 0.1 MB | 23,836,303 | 942,933 | 4.1 MB |
+| litsea (korean, two-stage) | 0.16.0 | korean_pos.model | 3.9 MB | 7,601,592 | 238,145 | 32.3 MB |
+| lindera | 7.4.0 | ko-dic | 81.6 MB | 3,467,366 | 51,154 | 83.3 MB |
+| mecab | thirdparty submodule | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 3,372,183 | 109,107 | 67.4 MB |
+| alyze (nori) | 0.2.0 | mecab-ko-dic (embedded) | 43.2 MB | 2,560,251 | 78,076 | 47.2 MB |
+| mecab-ko | 0.996-ko-0.9.2 | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 1,637,501 | 81,288 | 67.3 MB |
+| nori (Lucene) | 10.6.0 | mecab-ko-dic (bundled) | 23.9 MB | 1,339,937 | 34,423 | 156.9 MB |
 
 ### Chinese (`rulin_waishi.txt`, 328,153 characters)
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| litsea (chinese) | 0.16.0 | chinese.model | 1.9 MB | 15,928,623 | 741,002 | 19.2 MB |
-| lindera | 7.4.0 | cc-cedict | 22.1 MB | 14,112,068 | 829,991 | 9.7 MB |
-| lindera | 7.4.0 | jieba | 49.0 MB | 10,240,357 | 669,670 | 22.3 MB |
-| litsea (chinese, two-stage) | 0.16.0 | chinese_pos.model | 8.0 MB | 6,084,030 | 210,594 | 56.0 MB |
-| alyze (smartcn) | 0.2.0 | smartcn (embedded) | 4.5 MB | 5,207,482 | 245,514 | 22.1 MB |
+| jieba-rs | 0.12.0 | dict.txt (embedded) | 5.3 MB | 44,831,959 | 2,030,084 | 43.9 MB |
+| jieba-rs | 0.12.0 | dict.txt.big | 8.7 MB | 25,019,783 | 763,496 | 64.2 MB |
+| litsea (chinese) | 0.16.0 | chinese.model | 1.9 MB | 15,979,805 | 652,558 | 19.2 MB |
+| lindera | 7.4.0 | cc-cedict | 22.1 MB | 14,092,169 | 755,041 | 9.8 MB |
+| lindera | 7.4.0 | jieba | 49.0 MB | 10,356,108 | 590,390 | 22.4 MB |
+| litsea (chinese, two-stage) | 0.16.0 | chinese_pos.model | 8.0 MB | 6,120,710 | 111,519 | 56.0 MB |
+| alyze (smartcn) | 0.2.0 | smartcn (embedded) | 4.5 MB | 5,301,409 | 207,899 | 22.1 MB |
 
 ### English (`pride_and_prejudice.txt`, 677,531 characters)
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| alyze (UAX #29) | 0.2.0 | - | - | 319,287,025 | 22,279,275 | 3.0 MB |
-| litsea (english) | 0.16.0 | english.model | 0.1 MB | 32,831,511 | 1,244,942 | 4.6 MB |
-| litsea (english, two-stage) | 0.16.0 | english_pos.model | 2.9 MB | 11,879,575 | 335,012 | 23.6 MB |
+| alyze (UAX #29) | 0.2.0 | - | - | 317,556,251 | 25,064,356 | 3.0 MB |
+| litsea (english) | 0.16.0 | english.model | 0.1 MB | 32,746,275 | 1,062,779 | 4.6 MB |
+| litsea (english, two-stage) | 0.16.0 | english_pos.model | 2.9 MB | 11,975,372 | 351,282 | 23.7 MB |
 
 These numbers depend heavily on the measurement environment (CPU, memory
 bandwidth, OS scheduler, JIT/JVM warm-up) and should only be used to compare
@@ -696,7 +724,8 @@ boundary precision and the boundary recall.
   describes no segmentation standard for it. litsea and `lindera`'s `jieba`
   are trained on UD Chinese-GSD, which Google also annotated. CC-CEDICT gives
   words without a segmentation standard, and smartcn is for simplified
-  Chinese only.
+  Chinese only. jieba's `dict.txt`, which jieba-rs embeds, is in simplified
+  script, and `dict.txt.big` adds traditional forms of its words.
 * English: UD's [English documentation](https://universaldependencies.org/en/index.html)
   splits clitics (do + n't, 's) and most hyphenated words (search, -, engine)
   into words, and keeps acronyms (U.S.) whole. The F1 column scores these
@@ -754,7 +783,9 @@ boundary precision and the boundary recall.
 | litsea (chinese) | chinese.model | 85.22 | 88.00 | 86.59 |
 | litsea (chinese, two-stage) | chinese_pos.model | 85.03 | 88.08 | 86.52 |
 | lindera | jieba | 82.53 | 88.80 | 85.55 |
+| jieba-rs | dict.txt.big | 83.69 | 77.95 | 80.72 |
 | lindera | cc-cedict | 79.37 | 81.69 | 80.51 |
+| jieba-rs | dict.txt (embedded) | 76.29 | 73.54 | 74.89 |
 | alyze (smartcn) | smartcn (embedded) | 43.29 | 61.47 | 50.80 |
 
 #### English, UD_English-PUD r2.19

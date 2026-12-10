@@ -352,6 +352,8 @@ DISPLAY = {
     'alyze-nori': ('alyze (nori)', 'mecab-ko-dic (embedded)'),
     'alyze-smartcn': ('alyze (smartcn)', 'smartcn (embedded)'),
     'alyze-uax29': ('alyze (UAX #29)', '-'),
+    'jieba-rs': ('jieba-rs', 'dict.txt (embedded)'),
+    'jieba-rs-big': ('jieba-rs', 'dict.txt.big'),
 }
 
 # lindera's bindings call the same Rust code with the same dictionary as

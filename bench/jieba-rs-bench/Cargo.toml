@@ -1,0 +1,7 @@
+[package]
+name = "jieba-rs-bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+jieba-rs = "0.12.0"
