@@ -63,6 +63,8 @@ RE_DICT = [
     ('alyze-nori', re.compile(r'Elapsed-alyze-nori: ([0-9\.]+) \[sec\]'), CORPUS_KO),
     ('alyze-smartcn', re.compile(r'Elapsed-alyze-smartcn: ([0-9\.]+) \[sec\]'), CORPUS_ZH),
     ('alyze-uax29', re.compile(r'Elapsed-alyze-uax29: ([0-9\.]+) \[sec\]'), CORPUS_EN),
+    ('jieba-rs', re.compile(r'Elapsed-jieba-rs: ([0-9\.]+) \[sec\]'), CORPUS_ZH),
+    ('jieba-rs-big', re.compile(r'Elapsed-jieba-rs-big: ([0-9\.]+) \[sec\]'), CORPUS_ZH),
 ]
 
 RSS_RE = re.compile(r'MaxRSS-([A-Za-z0-9_.+\-]+): ([0-9]+) \[KB\]')

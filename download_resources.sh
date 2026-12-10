@@ -275,3 +275,13 @@ if [ ! -d "unidic-cwj-3_1_1+compact-dual" ]; then
     tar -xf unidic-cwj-3_1_1+compact-dual.tar.xz
 fi
 popd
+
+# jieba's dictionary for traditional Chinese (extra_dict/dict.txt.big of jieba
+# v0.42.1), which the jieba-rs bench reads with the argument `big`. jieba-rs
+# embeds jieba's default dictionary, dict.txt.
+pushd "./bench/jieba-rs-bench"
+if [ ! -f "./dict.txt.big" ]; then
+    wget "https://raw.githubusercontent.com/fxsjy/jieba/v0.42.1/extra_dict/dict.txt.big" -O "./dict.txt.big"
+fi
+echo "b16011275c42955ccd81fc1adecc93a59dbb7926af69d93fc95d4943d40f6aad  ./dict.txt.big" | sha256_check
+popd

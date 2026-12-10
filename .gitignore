@@ -31,6 +31,8 @@ chinese_pos.model
 english.model
 english_pos.model
 
+dict.txt.big
+
 lindera-ipadic
 lindera-ipadic-*.zip
 lindera-unidic

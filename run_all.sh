@@ -173,4 +173,8 @@ do
     measure_rss "alyze-smartcn" ./bench/alyze-smartcn-bench/target/release/alyze-smartcn-bench < $INPUT_DATA_ZH
 
     measure_rss "alyze-uax29" ./bench/alyze-uax29-bench/target/release/alyze-uax29-bench < $INPUT_DATA_EN
+
+    # jieba-rs with its embedded dictionary, and with jieba's dict.txt.big.
+    measure_rss "jieba-rs" ./bench/jieba-rs-bench/target/release/jieba-rs-bench < $INPUT_DATA_ZH
+    measure_rss "jieba-rs-big" ./bench/jieba-rs-bench/target/release/jieba-rs-bench big < $INPUT_DATA_ZH
 done

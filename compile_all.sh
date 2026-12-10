@@ -235,6 +235,10 @@ pushd "./bench/alyze-uax29-bench"
 cargo build --release
 popd
 
+pushd "./bench/jieba-rs-bench"
+cargo build --release
+popd
+
 # lindera's bindings. run_all.sh gives them the dictionary of the
 # lindera-ipadic bench.
 
@@ -247,9 +251,13 @@ gcc -std=c11 -O3 ./main.c $(PKG_CONFIG_PATH=$lindera_c_lib/pkgconfig pkg-config 
 popd
 
 # Go: lindera-go links the static library of the same archive, which
-# pkg-config finds as lindera-static.
+# pkg-config finds as lindera-static. Go's build cache does not detect changes
+# to C libraries (see `go help cache`): it does not hash pkg-config's output,
+# so a lindera-go package built from another checkout keeps that checkout's
+# path to liblindera.a, and the link fails once the path is gone. -a rebuilds
+# the packages instead.
 pushd "./bench/lindera-go-bench"
-PKG_CONFIG_PATH=$(cd ../.. && pwd)/thirdparty/lindera-c/lib/pkgconfig go build -o lindera-go-bench .
+PKG_CONFIG_PATH=$(cd ../.. && pwd)/thirdparty/lindera-c/lib/pkgconfig go build -a -o lindera-go-bench .
 popd
 
 # Java: the jar of dev.lindera:lindera holds the native library.
