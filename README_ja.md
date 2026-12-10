@@ -111,7 +111,7 @@ Windows では WSL で実行してください。
 2026-12-10 に以下の環境で計測しました。
 
 * マシン: GMKtec EVO-X2、AMD Ryzen AI MAX+ 395（16 コア、32 スレッド）
-* メモリ: 126GiB
+* メモリ: 128 GiB（うち 2 GiB を内蔵 GPU の VRAM に割り当て）
 * OS: Ubuntu 26.04.1 LTS（Linux 7.0.0-43-generic）、CPU の周波数の
   governor は `performance`
 * ツールチェーン: rustc 1.100.1, OpenJDK 25.0.5.1, Apache Maven 3.9.12,

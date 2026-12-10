@@ -113,7 +113,8 @@ under which some tokenizers are measured: versions, settings and dictionaries.
 Measured 2026-12-10 on the following environment.
 
 * Machine: GMKtec EVO-X2, AMD Ryzen AI MAX+ 395 (16 cores, 32 threads)
-* Memory: 126GiB
+* Memory: 128 GiB, of which 2 GiB is reserved as the VRAM of the integrated
+  GPU
 * OS: Ubuntu 26.04.1 LTS (Linux 7.0.0-43-generic), CPU frequency governor
   `performance`
 * Toolchains: rustc 1.100.1, OpenJDK 25.0.5.1, Apache Maven 3.9.12,
