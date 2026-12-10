@@ -3,6 +3,9 @@
 set -eux
 
 which java
+which dotnet
+which php
+which ruby
 
 # Runs a command via `/usr/bin/time`, passing through the command's own
 # stdout/stderr as before, then emits a MaxRSS-<name> line derived from
@@ -41,6 +44,11 @@ INPUT_DATA_KO="${INPUT_DATA_KO:-$PWD/resources/mujeong.txt}"
 INPUT_DATA_ZH="${INPUT_DATA_ZH:-$PWD/resources/rulin_waishi.txt}"
 INPUT_DATA_EN="${INPUT_DATA_EN:-$PWD/resources/pride_and_prejudice.txt}"
 
+# The dictionary that the benches of lindera's bindings read: the one of the
+# lindera-ipadic bench, as an absolute path, since the Java bench runs in its
+# own directory.
+LINDERA_IPADIC="$PWD/bench/lindera-ipadic-bench/lindera-ipadic"
+
 # With SEGMENT_DIR=<dir>, the series are not timed: each runs once with
 # BENCH_TOKENS=<dir>/<series>.txt, which makes the bench write its
 # segmentation for segmentation.py (see segment_all.sh).
@@ -70,6 +78,8 @@ do
 
     LD_LIBRARY_PATH=$PWD/thirdparty/mecab/tmpusr/lib measure_rss "mecab-unidic-202512" ./bench/mecab-unidic-202512-bench/a.out < $INPUT_DATA
 
+    LD_LIBRARY_PATH=$PWD/thirdparty/mecab/tmpusr/lib measure_rss "mecab-jumandic-7_0" ./bench/mecab-jumandic-7_0-bench/a.out < $INPUT_DATA
+
     LD_LIBRARY_PATH=$PWD/thirdparty/mecab/tmpusr/lib measure_rss "mecab-ko-dic-2_1_1" ./bench/mecab-ko-dic-2_1_1-bench/a.out < $INPUT_DATA_KO
 
     LD_LIBRARY_PATH=$PWD/thirdparty/mecab-ko/tmpusr/lib measure_rss "mecab-ko-ko-dic-2_1_1" ./bench/mecab-ko-ko-dic-2_1_1-bench/a.out < $INPUT_DATA_KO
@@ -96,11 +106,30 @@ do
 
     measure_rss "lindera-unidic-csj" ./bench/lindera-unidic-csj-bench/target/release/lindera-unidic-csj-bench < $INPUT_DATA
 
+    measure_rss "lindera-jumandic" ./bench/lindera-jumandic-bench/target/release/lindera-jumandic-bench < $INPUT_DATA
+
     measure_rss "lindera-cc-cedict" ./bench/lindera-cc-cedict-bench/target/release/lindera-cc-cedict-bench < $INPUT_DATA_ZH
 
     measure_rss "lindera-jieba" ./bench/lindera-jieba-bench/target/release/lindera-jieba-bench < $INPUT_DATA_ZH
 
     measure_rss "lindera-ko-dic" ./bench/lindera-ko-dic-bench/target/release/lindera-ko-dic-bench < $INPUT_DATA_KO
+
+    # lindera's bindings, with the dictionary of the lindera-ipadic bench.
+    measure_rss "lindera-c" ./bench/lindera-c-bench/a.out "$LINDERA_IPADIC" < $INPUT_DATA
+
+    measure_rss "lindera-go" ./bench/lindera-go-bench/lindera-go-bench "$LINDERA_IPADIC" < $INPUT_DATA
+
+    pushd ./bench/lindera-java-bench
+    measure_rss "lindera-java" java --enable-native-access=ALL-UNNAMED -cp "target/classes:$(cat classpath.txt)" lindera_java_bench.App "$LINDERA_IPADIC" < $INPUT_DATA
+    popd
+
+    measure_rss "lindera-dotnet" dotnet ./bench/lindera-dotnet-bench/bin/Release/net10.0/LinderaDotnetBench.dll "$LINDERA_IPADIC" < $INPUT_DATA
+
+    measure_rss "lindera-python" ./bench/lindera-python-bench/.venv/bin/python ./bench/lindera-python-bench/bench.py "$LINDERA_IPADIC" < $INPUT_DATA
+
+    measure_rss "lindera-php" php -d extension=$PWD/bench/lindera-php-bench/ext/lindera.so ./bench/lindera-php-bench/bench.php "$LINDERA_IPADIC" < $INPUT_DATA
+
+    GEM_PATH=$PWD/bench/lindera-ruby-bench/gems measure_rss "lindera-ruby" ruby ./bench/lindera-ruby-bench/bench.rb "$LINDERA_IPADIC" < $INPUT_DATA
 
     # Sudachi's split modes A, B and C, with the same bench and dictionary.
     pushd ./bench/sudachi-bench
