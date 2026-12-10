@@ -87,7 +87,7 @@ three ways:
 * **Rules**: the tokenizer splits at the word boundaries that a set of rules
   defines.
 
-| Tokenizer | Written in | Kind | Method | Languages in the tables |
+| Tokenizer | Written in | Kind | Method | Benchmarked languages |
 | --- | --- | --- | --- | --- |
 | [mecab](https://github.com/taku910/mecab) | C++ | Dictionary | Costs learned with conditional random fields (CRF) | Japanese, Korean |
 | [mecab-ko](https://bitbucket.org/eunjeon/mecab-ko) | C++ | Dictionary | A fork of MeCab for Korean that raises the cost of some parts of speech after a space | Korean |
