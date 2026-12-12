@@ -103,14 +103,14 @@ three ways:
 | [kytea](https://github.com/neubig/kytea) | C++ | Classifier | Pointwise prediction with SVM or logistic regression | Japanese |
 | [vaporetto](https://github.com/daac-tools/vaporetto) | Rust | Classifier | Pointwise prediction; reads KyTea's models | Japanese |
 | [rust-tinysegmenter](https://github.com/woxtu/rust-tinysegmenter) | Rust | Classifier | A Rust implementation of TinySegmenter, whose model is learned by boosting and splits as MeCab with IPADIC does | Japanese |
-| [litsea](https://github.com/mosuka/litsea) | Rust | Classifier | AdaBoost, inspired by TinySegmenter; the two-stage models learn the boundaries and the parts of speech with an averaged perceptron | Japanese, Korean, Chinese, English |
+| [litsea](https://github.com/mosuka/litsea) | Rust | Classifier | AdaBoost, inspired by TinySegmenter; the two-stage models learn the boundaries and the parts of speech with an averaged perceptron | Japanese, Korean, Chinese, English, Thai, Vietnamese, Classical Chinese |
 
 The notes under [Segmentation speed](#segmentation-speed) give the conditions
 under which some tokenizers are measured: versions, settings and dictionaries.
 
 ## Segmentation speed
 
-Measured 2026-12-10 on the following environment.
+Measured 2026-12-12 on the following environment.
 
 * Machine: GMKtec EVO-X2, AMD Ryzen AI MAX+ 395 (16 cores, 32 threads)
 * Memory: 128 GiB, of which 2 GiB is reserved as the VRAM of the integrated
@@ -118,7 +118,7 @@ Measured 2026-12-10 on the following environment.
 * OS: Ubuntu 26.04.1 LTS (Linux 7.0.0-43-generic), CPU frequency governor
   `performance`
 * Toolchains: rustc 1.100.1, OpenJDK 25.0.5.1, Apache Maven 3.9.12,
-  gcc and g++ 15.2.0, Go 1.26.8, .NET SDK 10.0.115, Python 3.14.4,
+  gcc and g++ 15.2.0, Go 1.26.8, .NET SDK 10.0.116, Python 3.14.4,
   PHP 8.5.4 (NTS), Ruby 3.3.8
 
 The results up to 2026-11-11 were measured on a MacBook Air (Apple M4,
@@ -133,8 +133,26 @@ population standard deviation across the 100 iterations.
 
 `litsea (*, two-stage)` performs segmentation and POS tagging together from
 a single model file, via `Segmenter::with_two_stage_learner`; the other litsea
-models only segment. `lindera` loads its dictionaries from the pre-built
-archives lindera publishes per release (e.g. `lindera-ipadic-7.4.0.zip`) rather
+models only segment. In litsea 0.17.0, measured here, the Japanese, Chinese
+and English models are new files, so their rows are not comparable with those
+measured with 0.16.0 (the Chinese ones are trained on UD Chinese-GSDSimp, the
+same sentences in simplified script, as well as on GSD); the Korean models are
+the files of 0.16.0. 0.17.0 speeds up `segment_with_pos`, which the
+two-stage rows call: the Korean two-stage row, with the same model, is 37 %
+faster than with 0.16.0. 0.17.0 also adds models for Thai, Vietnamese and
+Classical Chinese, which are measured on the corpora of litsea's own
+benchmark, public-domain texts from Wikisource according to litsea's
+documentation: `phraratchaphongsawadan.txt` (the Royal Autograph Chronicle of
+Siam, with spaces between phrases, as the Thai models are trained on),
+`viet_nam_phong_tuc.txt` (Việt Nam phong tục by Phan Kế Bính, 1915, with a
+space between syllables, in the spelling of its transcribed edition, which
+joins the syllables of some compounds with hyphens, as in `Phật-giáo`) and
+`shiji.txt` (85 chapters of the Shiji by Sima Qian, with no punctuation and no
+spaces, like the text of UD Classical_Chinese-Kyoto, which the Classical
+Chinese models are trained on).
+
+`lindera` loads its dictionaries from the pre-built
+archives lindera publishes per release (e.g. `lindera-ipadic-7.4.2.zip`) rather
 than the `embed-*` cargo features, so it also covers the `cc-cedict` (Chinese),
 `jieba` (Chinese), and `ko-dic` (Korean) dictionaries in addition to `ipadic`,
 `unidic`, `unidic-cwj`, `unidic-csj`, `sudachidict` and `jumandic`. Since
@@ -145,9 +163,11 @@ and `。` within a line, creates unknown words as MeCab does, and breaks unknown
 words at `・`. Its CC-CEDICT and Jieba dictionaries are also built from updated
 sources. On these corpora, the token counts change from 6.2.0 by +441
 (ipadic), +166 (unidic), -6 (cc-cedict), +13,958 (jieba) and -257 (ko-dic).
-lindera 7.4.0, measured here, segments these corpora exactly as 7.0.0 did:
-with each of the eight dictionaries that 7.0.0 was measured with, the two
-write the same tokens.
+lindera 7.4.0 segments these corpora exactly as 7.0.0 did: with each of the
+eight dictionaries that 7.0.0 was measured with, the two write the same tokens.
+lindera 7.4.2, measured here, does too: with each of the nine dictionaries of
+its release, it writes the same tokens on these corpora as 7.4.0 with the
+dictionaries of the 7.4.0 release.
 
 lindera's Japanese dictionaries come from different sources. `unidic` is
 UniDic 2.1.2. `unidic-cwj` and `unidic-csj` are UniDic 202512 for written
@@ -176,21 +196,21 @@ hyphens), which the agreement table leaves out, so that it counts 1 line,
 where MeCab splits the first five letters off a long Latin word one by one.
 
 The rows `lindera (C)`, `lindera (Go)`, `lindera (Java)`, `lindera (.NET)`,
-`lindera (Python)`, `lindera (PHP)` and `lindera (Ruby)` run lindera 7.4.0
+`lindera (Python)`, `lindera (PHP)` and `lindera (Ruby)` run lindera 7.4.2
 through its bindings, with the dictionary of the `lindera` `ipadic` row: the C
 API from lindera's release archive, which the Go module links statically, the
 Maven package `dev.lindera:lindera`, the NuGet package `Lindera`, the PyPI
 package `lindera`, the PHP extension from lindera's release, and the RubyGems
 package `lindera`, which builds its extension from source. The bindings for C,
-Go, Java and .NET are experimental in 7.4.0. Each bench calls
+Go, Java and .NET are experimental in 7.4.2. Each bench calls
 `tokenize_surfaces` (`tokenizeSurfaces` in PHP) once per line, which returns
 the surfaces of the tokens without reading their details (parts of speech,
 readings), as the Rust row, which calls `Segmenter::segment`, does not read
 them either; the difference from the Rust row is thus the cost of the binding,
 such as passing the text and the tokens between the languages. In the
 Japanese table, `lindera (C)` is as fast as the Rust row (the difference is
-within the standard deviation of both), and the other bindings are 4 % (Go)
-to 37 % (Java) slower. The bindings segment exactly as the Rust crate does:
+within the standard deviation of both), and the other bindings are 8 % (Go)
+to 38 % (Java) slower. The bindings segment exactly as the Rust crate does:
 their agreement table shows it, and the UD tables leave them out.
 
 `mecab` and `mecab-ko` also read mecab-ko-dic 2.1.1-20180720, the release
@@ -318,72 +338,93 @@ column across tokenizers with these differences in mind.
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| vaporetto | 0.7.0 | kytea jp-0.4.7-5.mod | 80.6 MB | 24,560,751 | 1,327,067 | 188.6 MB |
-| litsea (japanese) | 0.16.0 | japanese.model | 1.1 MB | 16,761,873 | 598,160 | 12.0 MB |
-| litsea (japanese, two-stage) | 0.16.0 | japanese_pos.model | 5.4 MB | 8,069,571 | 269,361 | 44.9 MB |
-| vibrato | 0.5.3 | ipadic-mecab-2.7.0 | 45.6 MB | 7,772,935 | 176,690 | 68.7 MB |
-| lindera (C) | 7.4.0 | ipadic | 45.3 MB | 6,676,631 | 269,290 | 19.8 MB |
-| lindera | 7.4.0 | ipadic | 45.3 MB | 6,582,152 | 304,457 | 18.4 MB |
-| mecab | thirdparty submodule | ipadic 2.7.0 | 50.5 MB | 6,301,678 | 215,116 | 33.0 MB |
-| lindera (Go) | 7.4.0 | ipadic | 45.3 MB | 6,295,164 | 286,477 | 27.1 MB |
-| lindera (Python) | 7.4.0 | ipadic | 45.3 MB | 6,004,597 | 303,241 | 28.3 MB |
-| lindera (PHP) | 7.4.0 | ipadic | 45.3 MB | 5,876,266 | 248,928 | 37.5 MB |
-| lindera (Ruby) | 7.4.0 | ipadic | 45.3 MB | 5,134,332 | 129,207 | 38.8 MB |
-| lindera (.NET) | 7.4.0 | ipadic | 45.3 MB | 4,742,408 | 129,494 | 60.6 MB |
-| lindera | 7.4.0 | unidic | 189.9 MB | 4,492,649 | 186,327 | 89.5 MB |
-| alyze (kuromoji) | 0.2.0 | ipadic (embedded) | 12.5 MB | 4,488,573 | 161,978 | 18.0 MB |
-| lindera (Java) | 7.4.0 | ipadic | 45.3 MB | 4,126,176 | 104,991 | 157.7 MB |
-| vibrato | 0.5.3 | unidic-cwj-3.1.1 | 684.2 MB | 3,916,410 | 140,055 | 723.4 MB |
-| lindera | 7.4.0 | sudachidict | 564.9 MB | 3,535,035 | 128,786 | 152.4 MB |
-| lindera | 7.4.0 | jumandic | 124.8 MB | 3,497,334 | 121,469 | 31.7 MB |
-| mecab | thirdparty submodule | jumandic 7.0-20130310 | 137.0 MB | 3,110,796 | 67,859 | 61.7 MB |
-| rust-tinysegmenter | 0.1.1 | - | - | 2,727,482 | 55,802 | 3.8 MB |
-| kytea | thirdparty submodule | jp-0.4.7-5.mod | 122.3 MB | 2,559,409 | 34,863 | 736.4 MB |
-| kuromoji (Lucene) | 10.6.0 | ipadic (bundled) | 8.7 MB | 2,556,940 | 52,392 | 110.8 MB |
-| kuromoji (Atilika) | kuromoji-ipadic 0.9.0 | ipadic (bundled) | 31.9 MB | 2,231,371 | 56,192 | 340.9 MB |
-| mecab | thirdparty submodule | unidic-cwj-3.1.1 | 691.0 MB | 2,174,333 | 46,898 | 354.4 MB |
-| lindera | 7.4.0 | unidic-csj | 1,264.6 MB | 1,936,406 | 44,901 | 987.4 MB |
-| lindera | 7.4.0 | unidic-cwj | 1,244.3 MB | 1,885,871 | 41,818 | 967.7 MB |
-| sudachi.rs (mode C) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,746,766 | 38,488 | 173.4 MB |
-| sudachi.rs (mode B) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,660,387 | 43,375 | 176.2 MB |
-| sudachi.rs (mode A) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,642,874 | 29,407 | 176.1 MB |
-| vibrato | 0.5.3 | unidic-cwj-3.1.1+compact-dual | 286.4 MB | 1,566,363 | 25,372 | 325.8 MB |
-| mecab | thirdparty submodule | unidic-cwj-202512 | 1,252.8 MB | 1,449,137 | 28,461 | 459.5 MB |
-| sudachi (mode C) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 772,657 | 19,712 | 561.3 MB |
-| sudachi (mode B) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 771,645 | 18,599 | 563.2 MB |
-| sudachi (mode A) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 768,656 | 18,894 | 564.3 MB |
+| vaporetto | 0.7.0 | kytea jp-0.4.7-5.mod | 80.6 MB | 24,301,938 | 1,487,095 | 188.7 MB |
+| litsea (japanese) | 0.17.0 | japanese.model | 2.3 MB | 17,038,497 | 966,197 | 22.6 MB |
+| litsea (japanese, two-stage) | 0.17.0 | japanese_pos.model | 7.8 MB | 9,313,473 | 437,846 | 61.4 MB |
+| vibrato | 0.5.3 | ipadic-mecab-2.7.0 | 45.6 MB | 7,452,272 | 505,410 | 68.7 MB |
+| lindera (C) | 7.4.2 | ipadic | 45.3 MB | 6,541,739 | 411,524 | 20.6 MB |
+| lindera | 7.4.2 | ipadic | 45.3 MB | 6,531,103 | 450,670 | 18.4 MB |
+| mecab | thirdparty submodule | ipadic 2.7.0 | 50.5 MB | 6,256,437 | 387,919 | 33.6 MB |
+| lindera (Go) | 7.4.2 | ipadic | 45.3 MB | 6,031,468 | 490,519 | 27.4 MB |
+| lindera (PHP) | 7.4.2 | ipadic | 45.3 MB | 5,930,570 | 363,266 | 38.1 MB |
+| lindera (Python) | 7.4.2 | ipadic | 45.3 MB | 5,913,566 | 376,842 | 29.6 MB |
+| lindera (Ruby) | 7.4.2 | ipadic | 45.3 MB | 5,016,058 | 267,968 | 39.0 MB |
+| lindera (.NET) | 7.4.2 | ipadic | 45.3 MB | 4,639,441 | 236,981 | 61.5 MB |
+| lindera | 7.4.2 | unidic | 189.9 MB | 4,558,205 | 294,497 | 90.9 MB |
+| alyze (kuromoji) | 0.2.0 | ipadic (embedded) | 12.5 MB | 4,405,850 | 218,455 | 17.9 MB |
+| lindera (Java) | 7.4.2 | ipadic | 45.3 MB | 4,028,610 | 249,441 | 157.2 MB |
+| lindera | 7.4.2 | sudachidict | 564.9 MB | 3,622,132 | 260,137 | 155.1 MB |
+| vibrato | 0.5.3 | unidic-cwj-3.1.1 | 684.2 MB | 3,540,340 | 231,108 | 723.2 MB |
+| lindera | 7.4.2 | jumandic | 124.8 MB | 3,447,851 | 200,342 | 32.0 MB |
+| mecab | thirdparty submodule | jumandic 7.0-20130310 | 137.0 MB | 3,070,184 | 160,540 | 65.5 MB |
+| rust-tinysegmenter | 0.1.1 | - | - | 2,696,898 | 81,257 | 3.9 MB |
+| kuromoji (Lucene) | 10.6.0 | ipadic (bundled) | 8.7 MB | 2,468,865 | 115,562 | 111.1 MB |
+| kytea | thirdparty submodule | jp-0.4.7-5.mod | 122.3 MB | 2,423,604 | 109,155 | 736.2 MB |
+| mecab | thirdparty submodule | unidic-cwj-3.1.1 | 691.0 MB | 2,248,838 | 168,071 | 371.4 MB |
+| lindera | 7.4.2 | unidic-csj | 1,264.6 MB | 2,169,912 | 166,549 | 1,029.9 MB |
+| lindera | 7.4.2 | unidic-cwj | 1,244.3 MB | 2,149,741 | 156,938 | 1,009.6 MB |
+| kuromoji (Atilika) | kuromoji-ipadic 0.9.0 | ipadic (bundled) | 31.9 MB | 2,144,181 | 99,946 | 340.7 MB |
+| sudachi.rs (mode C) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,683,700 | 103,300 | 175.9 MB |
+| sudachi.rs (mode B) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,596,000 | 77,993 | 178.4 MB |
+| sudachi.rs (mode A) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,575,250 | 96,217 | 178.5 MB |
+| vibrato | 0.5.3 | unidic-cwj-3.1.1+compact-dual | 286.4 MB | 1,469,344 | 62,800 | 325.8 MB |
+| mecab | thirdparty submodule | unidic-cwj-202512 | 1,252.8 MB | 1,428,703 | 100,650 | 485.0 MB |
+| sudachi (mode C) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 767,520 | 33,828 | 566.0 MB |
+| sudachi (mode B) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 765,427 | 32,003 | 566.5 MB |
+| sudachi (mode A) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 760,865 | 32,696 | 568.3 MB |
 
 ### Korean (`mujeong.txt`, 320,850 characters)
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| litsea (korean) | 0.16.0 | korean.model | 0.1 MB | 23,836,303 | 942,933 | 4.1 MB |
-| litsea (korean, two-stage) | 0.16.0 | korean_pos.model | 3.9 MB | 7,601,592 | 238,145 | 32.3 MB |
-| lindera | 7.4.0 | ko-dic | 81.6 MB | 3,467,366 | 51,154 | 83.3 MB |
-| mecab | thirdparty submodule | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 3,372,183 | 109,107 | 67.4 MB |
-| alyze (nori) | 0.2.0 | mecab-ko-dic (embedded) | 43.2 MB | 2,560,251 | 78,076 | 47.2 MB |
-| mecab-ko | 0.996-ko-0.9.2 | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 1,637,501 | 81,288 | 67.3 MB |
-| nori (Lucene) | 10.6.0 | mecab-ko-dic (bundled) | 23.9 MB | 1,339,937 | 34,423 | 156.9 MB |
+| litsea (korean) | 0.17.0 | korean.model | 0.1 MB | 25,802,613 | 1,466,282 | 4.2 MB |
+| litsea (korean, two-stage) | 0.17.0 | korean_pos.model | 3.9 MB | 10,381,415 | 427,997 | 32.7 MB |
+| mecab | thirdparty submodule | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 3,518,208 | 176,061 | 70.2 MB |
+| lindera | 7.4.2 | ko-dic | 81.6 MB | 3,434,720 | 195,618 | 83.7 MB |
+| alyze (nori) | 0.2.0 | mecab-ko-dic (embedded) | 43.2 MB | 2,532,907 | 109,634 | 47.9 MB |
+| mecab-ko | 0.996-ko-0.9.2 | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 1,600,837 | 116,699 | 70.2 MB |
+| nori (Lucene) | 10.6.0 | mecab-ko-dic (bundled) | 23.9 MB | 1,281,120 | 58,230 | 157.8 MB |
 
 ### Chinese (`rulin_waishi.txt`, 328,153 characters)
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| jieba-rs | 0.12.0 | dict.txt (embedded) | 5.3 MB | 44,831,959 | 2,030,084 | 43.9 MB |
-| jieba-rs | 0.12.0 | dict.txt.big | 8.7 MB | 25,019,783 | 763,496 | 64.2 MB |
-| litsea (chinese) | 0.16.0 | chinese.model | 1.9 MB | 15,979,805 | 652,558 | 19.2 MB |
-| lindera | 7.4.0 | cc-cedict | 22.1 MB | 14,092,169 | 755,041 | 9.8 MB |
-| lindera | 7.4.0 | jieba | 49.0 MB | 10,356,108 | 590,390 | 22.4 MB |
-| litsea (chinese, two-stage) | 0.16.0 | chinese_pos.model | 8.0 MB | 6,120,710 | 111,519 | 56.0 MB |
-| alyze (smartcn) | 0.2.0 | smartcn (embedded) | 4.5 MB | 5,301,409 | 207,899 | 22.1 MB |
+| jieba-rs | 0.12.0 | dict.txt (embedded) | 5.3 MB | 43,856,941 | 1,982,356 | 44.0 MB |
+| jieba-rs | 0.12.0 | dict.txt.big | 8.7 MB | 24,369,722 | 1,404,733 | 64.2 MB |
+| litsea (chinese) | 0.17.0 | chinese.model | 2.2 MB | 19,698,972 | 1,030,495 | 20.9 MB |
+| lindera | 7.4.2 | cc-cedict | 22.1 MB | 14,012,281 | 1,023,803 | 9.8 MB |
+| lindera | 7.4.2 | jieba | 49.0 MB | 10,092,631 | 894,550 | 22.4 MB |
+| litsea (chinese, two-stage) | 0.17.0 | chinese_pos.model | 11.4 MB | 8,358,399 | 250,211 | 88.9 MB |
+| alyze (smartcn) | 0.2.0 | smartcn (embedded) | 4.5 MB | 5,108,592 | 281,409 | 22.0 MB |
 
 ### English (`pride_and_prejudice.txt`, 677,531 characters)
 
 | Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| alyze (UAX #29) | 0.2.0 | - | - | 317,556,251 | 25,064,356 | 3.0 MB |
-| litsea (english) | 0.16.0 | english.model | 0.1 MB | 32,746,275 | 1,062,779 | 4.6 MB |
-| litsea (english, two-stage) | 0.16.0 | english_pos.model | 2.9 MB | 11,975,372 | 351,282 | 23.7 MB |
+| alyze (UAX #29) | 0.2.0 | - | - | 308,471,189 | 26,715,744 | 3.0 MB |
+| litsea (english) | 0.17.0 | english.model | 0.3 MB | 27,671,518 | 1,513,904 | 5.7 MB |
+| litsea (english, two-stage) | 0.17.0 | english_pos.model | 3.2 MB | 16,459,306 | 779,591 | 26.3 MB |
+
+### Thai (`phraratchaphongsawadan.txt`, 333,568 characters)
+
+| Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| litsea (thai) | 0.17.0 | thai.model | 1.1 MB | 20,803,509 | 1,155,940 | 12.1 MB |
+| litsea (thai, two-stage) | 0.17.0 | thai_pos.model | 4.1 MB | 11,388,728 | 561,080 | 27.9 MB |
+
+### Vietnamese (`viet_nam_phong_tuc.txt`, 528,883 characters)
+
+| Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| litsea (vietnamese) | 0.17.0 | vietnamese.model | 0.7 MB | 15,266,542 | 727,183 | 8.4 MB |
+| litsea (vietnamese, two-stage) | 0.17.0 | vietnamese_pos.model | 2.3 MB | 10,423,947 | 398,427 | 16.6 MB |
+
+### Classical Chinese (`shiji.txt`, 329,415 characters)
+
+| Tokenizer | Version | Dictionary / Model | Dictionary / Model Size | Speed [chars/sec] | Std dev | Peak Memory |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| litsea (classical chinese) | 0.17.0 | classical_chinese.model | 1.1 MB | 21,664,643 | 1,187,039 | 11.7 MB |
+| litsea (classical chinese, two-stage) | 0.17.0 | classical_chinese_pos.model | 5.6 MB | 7,448,783 | 323,685 | 44.9 MB |
 
 These numbers depend heavily on the measurement environment (CPU, memory
 bandwidth, OS scheduler, JIT/JVM warm-up) and should only be used to compare
@@ -393,7 +434,7 @@ as described above.
 
 ## Segmentation accuracy
 
-Measured 2026-12-10 on the machine above with `./segment_all.sh`. Every
+Measured 2026-12-12 on the machine above with `./segment_all.sh`. Every
 tokenizer segments with the same executable and options as in the speed tables:
 run with `BENCH_TOKENS=<file>`, each bench segments its input a second time
 after the timed loop and writes the tokens, and `segmentation.py` scores them.
@@ -611,15 +652,25 @@ first.
 The gold data are treebanks of [Universal Dependencies](https://universaldependencies.org/)
 (UD), release r2.19: the test sets of the parallel treebanks
 [UD_Japanese-PUD](https://github.com/UniversalDependencies/UD_Japanese-PUD),
-[UD_Chinese-PUD](https://github.com/UniversalDependencies/UD_Chinese-PUD) and
-[UD_English-PUD](https://github.com/UniversalDependencies/UD_English-PUD)
-(1,000 sentences each, from news and Wikipedia, CC BY-SA 3.0), and the test
+[UD_Chinese-PUD](https://github.com/UniversalDependencies/UD_Chinese-PUD),
+[UD_English-PUD](https://github.com/UniversalDependencies/UD_English-PUD) and
+[UD_Thai-PUD](https://github.com/UniversalDependencies/UD_Thai-PUD)
+(1,000 sentences each, from news and Wikipedia, CC BY-SA 3.0), the test
 set of [UD_Korean-Kaist](https://github.com/UniversalDependencies/UD_Korean-Kaist)
-(2,287 sentences of news, fiction and academic text, CC BY-SA 4.0).
+(2,287 sentences of news, fiction and academic text, CC BY-SA 4.0), and the
+test sets of
+[UD_Vietnamese-TueCL](https://github.com/UniversalDependencies/UD_Vietnamese-TueCL)
+(100 sentences of subtitles, talks and educational videos from OPUS, CC BY-SA
+4.0) and
+[UD_Classical_Chinese-TueCL](https://github.com/UniversalDependencies/UD_Classical_Chinese-TueCL)
+(100 sentences, the 逍遙遊 chapter of the Zhuangzi, CC BY-SA 4.0).
 `./download_resources.sh` fetches them; they are not part of this repository.
 None of them is in the training data of litsea's models (UD Japanese-GSD,
-Korean-GSD, Chinese-GSD and English-EWT) or of lindera's jieba dictionary (UD
-Chinese-GSD and GSDSimp).
+Korean-GSD, Chinese-GSD and GSDSimp, English-EWT, Thai-TUD, Vietnamese-VTB and
+Classical_Chinese-Kyoto) or of lindera's jieba dictionary (UD Chinese-GSD and
+GSDSimp). litsea's documentation reports scores on UD_Vietnamese-TueCL, and
+compares on it the Vietnamese models trained with and without the dev split
+of VTB.
 
 UD's units are syntactic words, and UD leaves the details of word
 segmentation to the documentation of each language (see UD's
@@ -650,9 +701,9 @@ are all short-unit boundaries and that cuts at every long-unit boundary
 segments somewhere between short and long units, whatever its standard. The
 boundary precision of the coarser layers is not given, nor the F1 of bunsetsu:
 every tokenizer splits finer than these layers, so these numbers would show how
-finely a tokenizer splits, not its errors. Chinese, with one layer, and
-English, with words and tokens, are given precision, recall and F1 of UD's
-words.
+finely a tokenizer splits, not its errors. Chinese, Thai, Vietnamese and
+Classical Chinese, with one layer, and English, with words and tokens, are
+given precision, recall and F1 of UD's words.
 
 The tables are sorted by the F1 of the first layer (short units, morphemes or
 words), the highest first: this is the order of how closely the tokenizers
@@ -723,7 +774,8 @@ boundary precision and the boundary recall.
   Google; UD's
   [Chinese tokenization page](https://universaldependencies.org/zh/tokenization.html)
   describes no segmentation standard for it. litsea and `lindera`'s `jieba`
-  are trained on UD Chinese-GSD, which Google also annotated. CC-CEDICT gives
+  are trained on UD Chinese-GSD, which Google also annotated, and on GSDSimp,
+  the same sentences in simplified script. CC-CEDICT gives
   words without a segmentation standard, and smartcn is for simplified
   Chinese only. jieba's `dict.txt`, which jieba-rs embeds, is in simplified
   script, and `dict.txt.big` adds traditional forms of its words.
@@ -732,6 +784,25 @@ boundary precision and the boundary recall.
   into words, and keeps acronyms (U.S.) whole. The F1 column scores these
   words; "F1, tokens" scores the unsplit tokens (don't), which is how UAX #29
   segments.
+* Thai: no word of UD_Thai-PUD contains a space, and the spaces between
+  phrases are not words there; litsea outputs them as tokens of their own,
+  which are dropped, as punctuation is. litsea's Thai models,
+  trained on UD Thai-TUD, split more finely than the words of PUD: they output
+  23,652 and 23,473 scored tokens against its 22,046 words, hence a precision
+  below the recall, as litsea's documentation also reports on PUD.
+* Vietnamese: UD Vietnamese writes a space between the syllables of a word, so
+  a word can contain spaces (thức ăn): 375 of the 1,669 scored words of
+  UD_Vietnamese-TueCL do. litsea decides at each space whether a word ends
+  there. The test set is small: the two rows differ by 4 matched words (1,458
+  and 1,462), and a difference of a few tenths of a point between rows is
+  within the noise.
+* Classical Chinese: nearly every word of UD Classical Chinese is one
+  character: 631 of the 648 words of UD_Classical_Chinese-TueCL, which has no
+  punctuation. Cutting at every character would score an F1 of 96.04 %
+  (precision 94.74 %, recall 97.38 %). The two rows differ by 4 matched words
+  (630 and 634). The test set of UD_Classical_Chinese-Kyoto is not used: it
+  shares works with the train split, on which litsea's models are trained, so
+  it would overstate their accuracy.
 
 #### Japanese, UD_Japanese-PUD r2.19 (short units, long units, bunsetsu)
 
@@ -746,8 +817,8 @@ boundary precision and the boundary recall.
 | lindera | unidic-cwj | 98.46 | 98.86 | 67.02 | 99.98 | 99.97 |
 | lindera | unidic | 98.36 | 98.78 | 66.79 | 99.98 | 99.98 |
 | lindera | unidic-csj | 98.23 | 98.77 | 66.91 | 99.96 | 99.97 |
-| litsea (japanese) | japanese.model | 97.57 | 99.00 | 67.17 | 99.75 | 99.71 |
-| litsea (japanese, two-stage) | japanese_pos.model | 97.51 | 98.95 | 67.12 | 99.76 | 99.71 |
+| litsea (japanese, two-stage) | japanese_pos.model | 97.95 | 99.17 | 67.36 | 99.81 | 99.74 |
+| litsea (japanese) | japanese.model | 97.91 | 99.17 | 67.44 | 99.82 | 99.75 |
 | sudachi.rs (mode B) | sudachi-dictionary-20261015-core | 95.31 | 99.79 | 70.88 | 99.92 | 99.94 |
 | sudachi (mode B) | sudachi-dictionary-20261015-core | 95.04 | 99.79 | 70.97 | 99.93 | 99.94 |
 | sudachi.rs (mode C) | sudachi-dictionary-20261015-core | 94.68 | 99.81 | 71.50 | 99.91 | 99.94 |
@@ -781,8 +852,8 @@ boundary precision and the boundary recall.
 
 | Tokenizer | Dictionary / Model | Precision [%] | Recall [%] | F1 [%] |
 | --- | --- | ---: | ---: | ---: |
-| litsea (chinese) | chinese.model | 85.22 | 88.00 | 86.59 |
-| litsea (chinese, two-stage) | chinese_pos.model | 85.03 | 88.08 | 86.52 |
+| litsea (chinese, two-stage) | chinese_pos.model | 85.07 | 88.31 | 86.66 |
+| litsea (chinese) | chinese.model | 85.05 | 88.15 | 86.57 |
 | lindera | jieba | 82.53 | 88.80 | 85.55 |
 | jieba-rs | dict.txt.big | 83.69 | 77.95 | 80.72 |
 | lindera | cc-cedict | 79.37 | 81.69 | 80.51 |
@@ -793,9 +864,30 @@ boundary precision and the boundary recall.
 
 | Tokenizer | Dictionary / Model | Precision [%] | Recall [%] | F1 [%] | F1, tokens [%] |
 | --- | --- | ---: | ---: | ---: | ---: |
-| litsea (english, two-stage) | english_pos.model | 99.71 | 99.73 | 99.72 | 98.98 |
-| litsea (english) | english.model | 99.62 | 99.64 | 99.63 | 98.89 |
+| litsea (english, two-stage) | english_pos.model | 99.85 | 99.84 | 99.85 | 99.10 |
+| litsea (english) | english.model | 99.79 | 99.75 | 99.77 | 99.03 |
 | alyze (UAX #29) | - | 98.70 | 98.66 | 98.68 | 99.34 |
+
+#### Thai, UD_Thai-PUD r2.19
+
+| Tokenizer | Dictionary / Model | Precision [%] | Recall [%] | F1 [%] |
+| --- | --- | ---: | ---: | ---: |
+| litsea (thai, two-stage) | thai_pos.model | 77.48 | 82.49 | 79.91 |
+| litsea (thai) | thai.model | 76.90 | 82.50 | 79.61 |
+
+#### Vietnamese, UD_Vietnamese-TueCL r2.19 test
+
+| Tokenizer | Dictionary / Model | Precision [%] | Recall [%] | F1 [%] |
+| --- | --- | ---: | ---: | ---: |
+| litsea (vietnamese, two-stage) | vietnamese_pos.model | 85.05 | 87.60 | 86.30 |
+| litsea (vietnamese) | vietnamese.model | 84.97 | 87.36 | 86.14 |
+
+#### Classical Chinese, UD_Classical_Chinese-TueCL r2.19 test
+
+| Tokenizer | Dictionary / Model | Precision [%] | Recall [%] | F1 [%] |
+| --- | --- | ---: | ---: | ---: |
+| litsea (classical chinese, two-stage) | classical_chinese_pos.model | 96.21 | 97.84 | 97.02 |
+| litsea (classical chinese) | classical_chinese.model | 95.89 | 97.22 | 96.55 |
 
 ## License
 
