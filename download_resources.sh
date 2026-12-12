@@ -55,8 +55,9 @@ if [ ! -d "./mecab-ko-dic-2.1.1-20180720" ]; then
 fi
 
 # Gold-standard data for segmentation.py (see segment_all.sh), all at UD's tag
-# r2.19: the parallel UD treebanks (PUD) of Japanese, Chinese and English,
-# under CC BY-SA 3.0, and the test set of UD_Korean-Kaist, under CC BY-SA 4.0.
+# r2.19: the parallel UD treebanks (PUD) of Japanese, Chinese, English and
+# Thai, under CC BY-SA 3.0, and the test sets of UD_Korean-Kaist,
+# UD_Vietnamese-TueCL and UD_Classical_Chinese-TueCL, under CC BY-SA 4.0.
 # They are fetched here rather than committed, and checked against their
 # SHA-256.
 mkdir -p "./gold"
@@ -72,6 +73,9 @@ fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-
 fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Korean-Kaist/r2.19/ko_kaist-ud-test.conllu" b4134e421b74791df11d07da9fd19873ac2682c192214e81f47f9b2fa0b56892
 fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-PUD/r2.19/zh_pud-ud-test.conllu" 38ad4f76224567a275f3492a87a9b7ed91690b8f0959ee4eabac0ae022d6cf41
 fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_English-PUD/r2.19/en_pud-ud-test.conllu" befc5e901b58732f2308b1aac5cdd804d938362ab31c9fe400c61c28e8e155d8
+fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Thai-PUD/r2.19/th_pud-ud-test.conllu" 0eeeaf5cf4352df2fe0b7f114e29d5ab5c1f54476faf64e99313de14d588a31b
+fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Vietnamese-TueCL/r2.19/vi_tuecl-ud-test.conllu" 268c662cb0584932a7792d7435bcf0d98501493d20c12ef7ebd4e8ffad4171b1
+fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Classical_Chinese-TueCL/r2.19/lzh_tuecl-ud-test.conllu" 596d6b22837e0e5bc72471dc6d10d80029da276c4e3298d89bfd4a1c1727fa2a
 
 if [ ! -f "./wagahaiwa_nekodearu.txt" ]; then
     wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/wagahaiwa_nekodearu.txt" -O "./wagahaiwa_nekodearu.txt"
@@ -87,6 +91,18 @@ fi
 
 if [ ! -f "./pride_and_prejudice.txt" ]; then
     wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/pride_and_prejudice.txt" -O "./pride_and_prejudice.txt"
+fi
+
+if [ ! -f "./phraratchaphongsawadan.txt" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/phraratchaphongsawadan.txt" -O "./phraratchaphongsawadan.txt"
+fi
+
+if [ ! -f "./viet_nam_phong_tuc.txt" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/viet_nam_phong_tuc.txt" -O "./viet_nam_phong_tuc.txt"
+fi
+
+if [ ! -f "./shiji.txt" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/shiji.txt" -O "./shiji.txt"
 fi
 
 popd
@@ -158,6 +174,42 @@ popd
 pushd "./bench/litsea-english-two-stage-bench"
 if [ ! -f "./english_pos.model" ]; then
     wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/english_pos.model" -O "./english_pos.model"
+fi
+popd
+
+pushd "./bench/litsea-thai-bench"
+if [ ! -f "./thai.model" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/thai.model" -O "./thai.model"
+fi
+popd
+
+pushd "./bench/litsea-thai-two-stage-bench"
+if [ ! -f "./thai_pos.model" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/thai_pos.model" -O "./thai_pos.model"
+fi
+popd
+
+pushd "./bench/litsea-vietnamese-bench"
+if [ ! -f "./vietnamese.model" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/vietnamese.model" -O "./vietnamese.model"
+fi
+popd
+
+pushd "./bench/litsea-vietnamese-two-stage-bench"
+if [ ! -f "./vietnamese_pos.model" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/vietnamese_pos.model" -O "./vietnamese_pos.model"
+fi
+popd
+
+pushd "./bench/litsea-classical-chinese-bench"
+if [ ! -f "./classical_chinese.model" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/classical_chinese.model" -O "./classical_chinese.model"
+fi
+popd
+
+pushd "./bench/litsea-classical-chinese-two-stage-bench"
+if [ ! -f "./classical_chinese_pos.model" ]; then
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/classical_chinese_pos.model" -O "./classical_chinese_pos.model"
 fi
 popd
 

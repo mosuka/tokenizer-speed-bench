@@ -12,6 +12,9 @@ CORPUS_JA = './resources/wagahaiwa_nekodearu.txt'
 CORPUS_KO = './resources/mujeong.txt'
 CORPUS_ZH = './resources/rulin_waishi.txt'
 CORPUS_EN = './resources/pride_and_prejudice.txt'
+CORPUS_TH = './resources/phraratchaphongsawadan.txt'
+CORPUS_VI = './resources/viet_nam_phong_tuc.txt'
+CORPUS_LZH = './resources/shiji.txt'
 
 RE_DICT = [
     ('kytea', re.compile(r'Elapsed-kytea: ([0-9\.]+) \[sec\]'), CORPUS_JA),
@@ -56,6 +59,12 @@ RE_DICT = [
     ('litsea-chinese-two-stage', re.compile(r'Elapsed-litsea-chinese-two-stage: ([0-9\.]+) \[sec\]'), CORPUS_ZH),
     ('litsea-english', re.compile(r'Elapsed-litsea-english: ([0-9\.]+) \[sec\]'), CORPUS_EN),
     ('litsea-english-two-stage', re.compile(r'Elapsed-litsea-english-two-stage: ([0-9\.]+) \[sec\]'), CORPUS_EN),
+    ('litsea-thai', re.compile(r'Elapsed-litsea-thai: ([0-9\.]+) \[sec\]'), CORPUS_TH),
+    ('litsea-thai-two-stage', re.compile(r'Elapsed-litsea-thai-two-stage: ([0-9\.]+) \[sec\]'), CORPUS_TH),
+    ('litsea-vietnamese', re.compile(r'Elapsed-litsea-vietnamese: ([0-9\.]+) \[sec\]'), CORPUS_VI),
+    ('litsea-vietnamese-two-stage', re.compile(r'Elapsed-litsea-vietnamese-two-stage: ([0-9\.]+) \[sec\]'), CORPUS_VI),
+    ('litsea-classical-chinese', re.compile(r'Elapsed-litsea-classical-chinese: ([0-9\.]+) \[sec\]'), CORPUS_LZH),
+    ('litsea-classical-chinese-two-stage', re.compile(r'Elapsed-litsea-classical-chinese-two-stage: ([0-9\.]+) \[sec\]'), CORPUS_LZH),
     ('vibrato-ipadic-mecab-2_7_0', re.compile(r'Elapsed-vibrato-ipadic-mecab-2_7_0: ([0-9\.]+) \[sec\]'), CORPUS_JA),
     ('vibrato-unidic-cwj-3_1_1', re.compile(r'Elapsed-vibrato-unidic-cwj-3_1_1: ([0-9\.]+) \[sec\]'), CORPUS_JA),
     ('vibrato-unidic-cwj-3_1_1+compact-dual', re.compile(r'Elapsed-vibrato-unidic-cwj-3_1_1\+compact-dual: ([0-9\.]+) \[sec\]'), CORPUS_JA),

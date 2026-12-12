@@ -43,6 +43,9 @@ INPUT_DATA="${INPUT_DATA:-$PWD/resources/wagahaiwa_nekodearu.txt}"
 INPUT_DATA_KO="${INPUT_DATA_KO:-$PWD/resources/mujeong.txt}"
 INPUT_DATA_ZH="${INPUT_DATA_ZH:-$PWD/resources/rulin_waishi.txt}"
 INPUT_DATA_EN="${INPUT_DATA_EN:-$PWD/resources/pride_and_prejudice.txt}"
+INPUT_DATA_TH="${INPUT_DATA_TH:-$PWD/resources/phraratchaphongsawadan.txt}"
+INPUT_DATA_VI="${INPUT_DATA_VI:-$PWD/resources/viet_nam_phong_tuc.txt}"
+INPUT_DATA_LZH="${INPUT_DATA_LZH:-$PWD/resources/shiji.txt}"
 
 # The dictionary that the benches of lindera's bindings read: the one of the
 # lindera-ipadic bench, as an absolute path, since the Java bench runs in its
@@ -159,6 +162,18 @@ do
     measure_rss "litsea-english" ./bench/litsea-english-bench/target/release/litsea-english-bench < $INPUT_DATA_EN
 
     measure_rss "litsea-english-two-stage" ./bench/litsea-english-two-stage-bench/target/release/litsea-english-two-stage-bench < $INPUT_DATA_EN
+
+    measure_rss "litsea-thai" ./bench/litsea-thai-bench/target/release/litsea-thai-bench < $INPUT_DATA_TH
+
+    measure_rss "litsea-thai-two-stage" ./bench/litsea-thai-two-stage-bench/target/release/litsea-thai-two-stage-bench < $INPUT_DATA_TH
+
+    measure_rss "litsea-vietnamese" ./bench/litsea-vietnamese-bench/target/release/litsea-vietnamese-bench < $INPUT_DATA_VI
+
+    measure_rss "litsea-vietnamese-two-stage" ./bench/litsea-vietnamese-two-stage-bench/target/release/litsea-vietnamese-two-stage-bench < $INPUT_DATA_VI
+
+    measure_rss "litsea-classical-chinese" ./bench/litsea-classical-chinese-bench/target/release/litsea-classical-chinese-bench < $INPUT_DATA_LZH
+
+    measure_rss "litsea-classical-chinese-two-stage" ./bench/litsea-classical-chinese-two-stage-bench/target/release/litsea-classical-chinese-two-stage-bench < $INPUT_DATA_LZH
 
     measure_rss "vibrato-ipadic-mecab-2_7_0" ./bench/vibrato-bench/target/release/vibrato-bench --dictname="ipadic-mecab-2_7_0" < $INPUT_DATA
 

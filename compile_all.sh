@@ -213,6 +213,30 @@ pushd "./bench/litsea-english-two-stage-bench"
 cargo build --release
 popd
 
+pushd "./bench/litsea-thai-bench"
+cargo build --release
+popd
+
+pushd "./bench/litsea-thai-two-stage-bench"
+cargo build --release
+popd
+
+pushd "./bench/litsea-vietnamese-bench"
+cargo build --release
+popd
+
+pushd "./bench/litsea-vietnamese-two-stage-bench"
+cargo build --release
+popd
+
+pushd "./bench/litsea-classical-chinese-bench"
+cargo build --release
+popd
+
+pushd "./bench/litsea-classical-chinese-two-stage-bench"
+cargo build --release
+popd
+
 pushd "./bench/vibrato-bench"
 cargo build --release
 popd

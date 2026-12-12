@@ -10,8 +10,9 @@ and scores them in two ways:
   dictionary or model, on the speed corpora (AGREEMENT_GROUPS);
 - accuracy: each row against the layers of the Universal Dependencies (UD)
   gold data of its language (GOLD_SETS): for Japanese short units, long
-  units and bunsetsu, for Korean morphemes and eojeols, for Chinese words,
-  for English words and the surface tokens.
+  units and bunsetsu, for Korean morphemes and eojeols, for English words
+  and the surface tokens, and for Chinese, Thai, Vietnamese and Classical
+  Chinese words.
 
 A token counts as correct when its span equals a span of the other side.
 Tokens whose first character is whitespace, punctuation, a symbol or a
@@ -345,6 +346,12 @@ DISPLAY = {
     'litsea-chinese-two-stage': ('litsea (chinese, two-stage)', 'chinese_pos.model'),
     'litsea-english': ('litsea (english)', 'english.model'),
     'litsea-english-two-stage': ('litsea (english, two-stage)', 'english_pos.model'),
+    'litsea-thai': ('litsea (thai)', 'thai.model'),
+    'litsea-thai-two-stage': ('litsea (thai, two-stage)', 'thai_pos.model'),
+    'litsea-vietnamese': ('litsea (vietnamese)', 'vietnamese.model'),
+    'litsea-vietnamese-two-stage': ('litsea (vietnamese, two-stage)', 'vietnamese_pos.model'),
+    'litsea-classical-chinese': ('litsea (classical chinese)', 'classical_chinese.model'),
+    'litsea-classical-chinese-two-stage': ('litsea (classical chinese, two-stage)', 'classical_chinese_pos.model'),
     'vibrato-ipadic-mecab-2_7_0': ('vibrato', 'ipadic-mecab-2.7.0'),
     'vibrato-unidic-cwj-3_1_1': ('vibrato', 'unidic-cwj-3.1.1'),
     'vibrato-unidic-cwj-3_1_1+compact-dual': ('vibrato', 'unidic-cwj-3.1.1+compact-dual'),
@@ -421,6 +428,10 @@ GOLD_SETS = [
     GoldSet('zh-pud', 'Chinese, UD_Chinese-PUD r2.19 (traditional)', 'zh', 'zh_pud-ud-test.conllu'),
     GoldSet('en-pud', 'English, UD_English-PUD r2.19', 'en', 'en_pud-ud-test.conllu', layers=('word', 'token'),
             names={'token': 'tokens'}),
+    GoldSet('th-pud', 'Thai, UD_Thai-PUD r2.19', 'th', 'th_pud-ud-test.conllu'),
+    GoldSet('vi-tuecl', 'Vietnamese, UD_Vietnamese-TueCL r2.19 test', 'vi', 'vi_tuecl-ud-test.conllu'),
+    GoldSet('lzh-tuecl', 'Classical Chinese, UD_Classical_Chinese-TueCL r2.19 test', 'lzh',
+            'lzh_tuecl-ud-test.conllu'),
 ]
 
 TEXT_FILES = {
@@ -428,6 +439,9 @@ TEXT_FILES = {
     'ko-kaist': 'ko_kaist.txt',
     'zh-pud': 'zh_pud.txt',
     'en-pud': 'en_pud.txt',
+    'th-pud': 'th_pud.txt',
+    'vi-tuecl': 'vi_tuecl.txt',
+    'lzh-tuecl': 'lzh_tuecl.txt',
 }
 
 
@@ -445,7 +459,8 @@ def read_gold(gold_dir: str, gold: GoldSet) -> tuple[list[Sentence], str]:
 
 def series_languages(stats) -> dict[str, str]:
     """series -> language code, from stats.py's corpora."""
-    language = {stats.CORPUS_JA: 'ja', stats.CORPUS_KO: 'ko', stats.CORPUS_ZH: 'zh', stats.CORPUS_EN: 'en'}
+    language = {stats.CORPUS_JA: 'ja', stats.CORPUS_KO: 'ko', stats.CORPUS_ZH: 'zh', stats.CORPUS_EN: 'en',
+                stats.CORPUS_TH: 'th', stats.CORPUS_VI: 'vi', stats.CORPUS_LZH: 'lzh'}
     return {name: language[corpus] for name, _, corpus in stats.RE_DICT}
 
 

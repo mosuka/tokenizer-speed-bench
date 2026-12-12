@@ -25,6 +25,9 @@ SEGMENT_DIR="$TOKENS/ud" \
     INPUT_DATA_KO="$TOKENS/text/ko_kaist.txt" \
     INPUT_DATA_ZH="$TOKENS/text/zh_pud.txt" \
     INPUT_DATA_EN="$TOKENS/text/en_pud.txt" \
+    INPUT_DATA_TH="$TOKENS/text/th_pud.txt" \
+    INPUT_DATA_VI="$TOKENS/text/vi_tuecl.txt" \
+    INPUT_DATA_LZH="$TOKENS/text/lzh_tuecl.txt" \
     ./run_all.sh >&2
 
 python3 -B ./segmentation.py report "$GOLD" "$TOKENS"

@@ -30,6 +30,12 @@ chinese.model
 chinese_pos.model
 english.model
 english_pos.model
+thai.model
+thai_pos.model
+vietnamese.model
+vietnamese_pos.model
+classical_chinese.model
+classical_chinese_pos.model
 
 dict.txt.big
 
