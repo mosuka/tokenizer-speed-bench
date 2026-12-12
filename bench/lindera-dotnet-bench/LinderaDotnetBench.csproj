@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lindera" Version="7.4.0" />
+    <PackageReference Include="Lindera" Version="7.4.2" />
   </ItemGroup>
 
 </Project>

@@ -74,19 +74,19 @@ fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-P
 fetch_gold "https://raw.githubusercontent.com/UniversalDependencies/UD_English-PUD/r2.19/en_pud-ud-test.conllu" befc5e901b58732f2308b1aac5cdd804d938362ab31c9fe400c61c28e8e155d8
 
 if [ ! -f "./wagahaiwa_nekodearu.txt" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/resources/wagahaiwa_nekodearu.txt" -O "./wagahaiwa_nekodearu.txt"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/wagahaiwa_nekodearu.txt" -O "./wagahaiwa_nekodearu.txt"
 fi
 
 if [ ! -f "./mujeong.txt" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/resources/mujeong.txt" -O "./mujeong.txt"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/mujeong.txt" -O "./mujeong.txt"
 fi
 
 if [ ! -f "./rulin_waishi.txt" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/resources/rulin_waishi.txt" -O "./rulin_waishi.txt"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/rulin_waishi.txt" -O "./rulin_waishi.txt"
 fi
 
 if [ ! -f "./pride_and_prejudice.txt" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/resources/pride_and_prejudice.txt" -O "./pride_and_prejudice.txt"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/resources/pride_and_prejudice.txt" -O "./pride_and_prejudice.txt"
 fi
 
 popd
@@ -115,112 +115,112 @@ popd
 
 pushd "./bench/litsea-japanese-bench"
 if [ ! -f "./japanese.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/japanese.model" -O "./japanese.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/japanese.model" -O "./japanese.model"
 fi
 popd
 
 pushd "./bench/litsea-korean-bench"
 if [ ! -f "./korean.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/korean.model" -O "./korean.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/korean.model" -O "./korean.model"
 fi
 popd
 
 pushd "./bench/litsea-chinese-bench"
 if [ ! -f "./chinese.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/chinese.model" -O "./chinese.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/chinese.model" -O "./chinese.model"
 fi
 popd
 
 pushd "./bench/litsea-japanese-two-stage-bench"
 if [ ! -f "./japanese_pos.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/japanese_pos.model" -O "./japanese_pos.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/japanese_pos.model" -O "./japanese_pos.model"
 fi
 popd
 
 pushd "./bench/litsea-korean-two-stage-bench"
 if [ ! -f "./korean_pos.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/korean_pos.model" -O "./korean_pos.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/korean_pos.model" -O "./korean_pos.model"
 fi
 popd
 
 pushd "./bench/litsea-chinese-two-stage-bench"
 if [ ! -f "./chinese_pos.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/chinese_pos.model" -O "./chinese_pos.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/chinese_pos.model" -O "./chinese_pos.model"
 fi
 popd
 
 pushd "./bench/litsea-english-bench"
 if [ ! -f "./english.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/english.model" -O "./english.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/english.model" -O "./english.model"
 fi
 popd
 
 pushd "./bench/litsea-english-two-stage-bench"
 if [ ! -f "./english_pos.model" ]; then
-    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.16.0/models/english_pos.model" -O "./english_pos.model"
+    wget "https://raw.githubusercontent.com/mosuka/litsea/v0.17.0/models/english_pos.model" -O "./english_pos.model"
 fi
 popd
 
 pushd "./bench/lindera-ipadic-bench"
 if [ ! -d "./lindera-ipadic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-ipadic-7.4.0.zip" -O "./lindera-ipadic-7.4.0.zip"
-    unzip "./lindera-ipadic-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-ipadic-7.4.2.zip" -O "./lindera-ipadic-7.4.2.zip"
+    unzip "./lindera-ipadic-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-unidic-bench"
 if [ ! -d "./lindera-unidic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-unidic-7.4.0.zip" -O "./lindera-unidic-7.4.0.zip"
-    unzip "./lindera-unidic-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-unidic-7.4.2.zip" -O "./lindera-unidic-7.4.2.zip"
+    unzip "./lindera-unidic-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-sudachidict-bench"
 if [ ! -d "./lindera-sudachidict" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-sudachidict-7.4.0.zip" -O "./lindera-sudachidict-7.4.0.zip"
-    unzip "./lindera-sudachidict-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-sudachidict-7.4.2.zip" -O "./lindera-sudachidict-7.4.2.zip"
+    unzip "./lindera-sudachidict-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-unidic-cwj-bench"
 if [ ! -d "./lindera-unidic-cwj" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-unidic-cwj-7.4.0.zip" -O "./lindera-unidic-cwj-7.4.0.zip"
-    unzip "./lindera-unidic-cwj-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-unidic-cwj-7.4.2.zip" -O "./lindera-unidic-cwj-7.4.2.zip"
+    unzip "./lindera-unidic-cwj-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-unidic-csj-bench"
 if [ ! -d "./lindera-unidic-csj" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-unidic-csj-7.4.0.zip" -O "./lindera-unidic-csj-7.4.0.zip"
-    unzip "./lindera-unidic-csj-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-unidic-csj-7.4.2.zip" -O "./lindera-unidic-csj-7.4.2.zip"
+    unzip "./lindera-unidic-csj-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-cc-cedict-bench"
 if [ ! -d "./lindera-cc-cedict" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-cc-cedict-7.4.0.zip" -O "./lindera-cc-cedict-7.4.0.zip"
-    unzip "./lindera-cc-cedict-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-cc-cedict-7.4.2.zip" -O "./lindera-cc-cedict-7.4.2.zip"
+    unzip "./lindera-cc-cedict-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-jieba-bench"
 if [ ! -d "./lindera-jieba" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-jieba-7.4.0.zip" -O "./lindera-jieba-7.4.0.zip"
-    unzip "./lindera-jieba-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-jieba-7.4.2.zip" -O "./lindera-jieba-7.4.2.zip"
+    unzip "./lindera-jieba-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-ko-dic-bench"
 if [ ! -d "./lindera-ko-dic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-ko-dic-7.4.0.zip" -O "./lindera-ko-dic-7.4.0.zip"
-    unzip "./lindera-ko-dic-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-ko-dic-7.4.2.zip" -O "./lindera-ko-dic-7.4.2.zip"
+    unzip "./lindera-ko-dic-7.4.2.zip"
 fi
 popd
 
 pushd "./bench/lindera-jumandic-bench"
 if [ ! -d "./lindera-jumandic" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-jumandic-7.4.0.zip" -O "./lindera-jumandic-7.4.0.zip"
-    unzip "./lindera-jumandic-7.4.0.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-jumandic-7.4.2.zip" -O "./lindera-jumandic-7.4.2.zip"
+    unzip "./lindera-jumandic-7.4.2.zip"
 fi
 popd
 
@@ -236,10 +236,10 @@ case "$(uname -s)-$(uname -m)" in
     *) echo "lindera publishes no C library for $(uname -s) $(uname -m)" >&2; exit 1 ;;
 esac
 if [ ! -d "./lindera-c" ]; then
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/lindera-c-${lindera_c_target}-7.4.0.zip" -O "./lindera-c-${lindera_c_target}-7.4.0.zip"
-    rm -rf "./lindera-c-${lindera_c_target}-7.4.0"
-    unzip "./lindera-c-${lindera_c_target}-7.4.0.zip"
-    mv "./lindera-c-${lindera_c_target}-7.4.0" "./lindera-c"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-c-${lindera_c_target}-7.4.2.zip" -O "./lindera-c-${lindera_c_target}-7.4.2.zip"
+    rm -rf "./lindera-c-${lindera_c_target}-7.4.2"
+    unzip "./lindera-c-${lindera_c_target}-7.4.2.zip"
+    mv "./lindera-c-${lindera_c_target}-7.4.2" "./lindera-c"
 fi
 popd
 
@@ -255,8 +255,8 @@ if [ ! -f "./ext/lindera.so" ]; then
         Darwin-arm64) php_platform=arm64-darwin-bsdlibc ;;
         *) echo "lindera publishes no PHP extension for $(uname -s) $(uname -m)" >&2; exit 1 ;;
     esac
-    php_zip="php_lindera-v7.4.0_php${php_version}-${php_platform}-${php_thread}.zip"
-    wget "https://github.com/lindera/lindera/releases/download/v7.4.0/${php_zip}" -O "./${php_zip}"
+    php_zip="php_lindera-v7.4.2_php${php_version}-${php_platform}-${php_thread}.zip"
+    wget "https://github.com/lindera/lindera/releases/download/v7.4.2/${php_zip}" -O "./${php_zip}"
     unzip "./${php_zip}" -d "./ext"
 fi
 popd

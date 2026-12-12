@@ -281,5 +281,5 @@ popd
 # Ruby: lindera is a source gem, which builds its extension with Rust (and
 # needs Ruby's headers and libclang); it is installed in ./gems.
 pushd "./bench/lindera-ruby-bench"
-gem install --install-dir ./gems --no-document lindera -v 7.4.0
+gem install --install-dir ./gems --no-document lindera -v 7.4.2
 popd
