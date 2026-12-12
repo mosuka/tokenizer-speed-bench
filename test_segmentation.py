@@ -165,6 +165,17 @@ KOREAN = """# sent_id = 1
 
 """
 
+# UD Vietnamese: a word can be several syllables with spaces between them.
+VIETNAMESE = """# sent_id = 1
+# text = Ngay cả thức ăn anh ăn.
+1\tNgay cả\tngay cả\tADV\t_\t_\t3\tadvmod\t_\t_
+2\tthức ăn\tthức ăn\tNOUN\t_\t_\t4\tobj\t_\t_
+3\tanh\tanh\tPRON\t_\t_\t4\tnsubj\t_\t_
+4\tăn\tăn\tVERB\t_\t_\t0\troot\t_\tSpaceAfter=No
+5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_
+
+"""
+
 
 class ReadersTest(unittest.TestCase):
     def test_conllu_layers(self):
@@ -207,6 +218,15 @@ class ReadersTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             sentences, _ = segmentation.read_conllu(write(d, 'k.conllu', KOREAN))
         self.assertNotIn('morpheme', sentences[0].layers)
+
+    def test_a_word_with_spaces_is_one_word(self):
+        with tempfile.TemporaryDirectory() as d:
+            sentences, unsplit = segmentation.read_conllu(write(d, 'v.conllu', VIETNAMESE))
+        sentence = sentences[0]
+        self.assertEqual([sentence.text[s:e] for s, e in sentence.layers['word']],
+                         ['Ngay cả', 'thức ăn', 'anh', 'ăn', '.'])
+        self.assertEqual(sentence.layers['token'], sentence.layers['word'])
+        self.assertEqual(unsplit, 0)
 
 
 class CountBoundariesTest(unittest.TestCase):
@@ -337,6 +357,10 @@ class GoldColumnsTest(unittest.TestCase):
         self.assertEqual(self.titles('en-pud'), ['Precision [%]', 'Recall [%]', 'F1 [%]', 'F1, tokens [%]'])
         self.assertEqual(self.titles('zh-pud'), ['Precision [%]', 'Recall [%]', 'F1 [%]'])
 
+    def test_thai_vietnamese_and_classical_chinese(self):
+        for key in ('th-pud', 'vi-tuecl', 'lzh-tuecl'):
+            self.assertEqual(self.titles(key), ['Precision [%]', 'Recall [%]', 'F1 [%]'], key)
+
 
 class BlocksForTest(unittest.TestCase):
     def test_trailing_whitespace_lines_without_blocks(self):
@@ -393,6 +417,7 @@ class GoldSeriesTest(unittest.TestCase):
     def test_the_bindings_are_left_out_and_the_others_keep_their_order(self):
         stats = types.SimpleNamespace(
             CORPUS_JA='ja.txt', CORPUS_KO='ko.txt', CORPUS_ZH='zh.txt', CORPUS_EN='en.txt',
+            CORPUS_TH='th.txt', CORPUS_VI='vi.txt', CORPUS_LZH='lzh.txt',
             RE_DICT=[('mecab', None, 'ja.txt'), ('lindera-python', None, 'ja.txt'),
                      ('lindera-ko-dic', None, 'ko.txt'), ('lindera-ipadic', None, 'ja.txt'),
                      ('lindera-c', None, 'ja.txt')])
@@ -414,6 +439,7 @@ class GoldSeriesTest(unittest.TestCase):
             for name in names:
                 write(d, os.path.join('ud', f'{name}.txt'), '国際\n連合\nで\n猫\nを\n見\nた\n。\n\n')
             stats = types.SimpleNamespace(CORPUS_JA='ja', CORPUS_KO='ko', CORPUS_ZH='zh', CORPUS_EN='en',
+                                          CORPUS_TH='th', CORPUS_VI='vi', CORPUS_LZH='lzh',
                                           RE_DICT=[(name, None, 'ja') for name in names])
             display = {name: (name, 'ipadic') for name in names}
             with unittest.mock.patch.object(segmentation, 'GOLD_SETS', [gold]), \

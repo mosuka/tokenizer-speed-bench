@@ -101,21 +101,21 @@ Windows では WSL で実行してください。
 | [kytea](https://github.com/neubig/kytea) | C++ | 分類器 | SVM かロジスティック回帰による点予測 | 日本語 |
 | [vaporetto](https://github.com/daac-tools/vaporetto) | Rust | 分類器 | 点予測で、KyTea のモデルを読む | 日本語 |
 | [rust-tinysegmenter](https://github.com/woxtu/rust-tinysegmenter) | Rust | 分類器 | TinySegmenter の Rust の実装。モデルはブースティングで学習したもので、MeCab と IPADIC と同じ単位で分割する | 日本語 |
-| [litsea](https://github.com/mosuka/litsea) | Rust | 分類器 | TinySegmenter に着想を得た AdaBoost。two-stage のモデルは、境界と品詞を平均化パーセプトロンで学習する | 日本語、韓国語、中国語、英語 |
+| [litsea](https://github.com/mosuka/litsea) | Rust | 分類器 | TinySegmenter に着想を得た AdaBoost。two-stage のモデルは、境界と品詞を平均化パーセプトロンで学習する | 日本語、韓国語、中国語、英語、タイ語、ベトナム語、漢文 |
 
 一部のトークナイザを計測した条件（版、設定、辞書）は、[分割の速度](#分割の速度)の
 注記に書いています。
 
 ## 分割の速度
 
-2026-12-10 に以下の環境で計測しました。
+2026-12-12 に以下の環境で計測しました。
 
 * マシン: GMKtec EVO-X2、AMD Ryzen AI MAX+ 395（16 コア、32 スレッド）
 * メモリ: 128 GiB（うち 2 GiB を内蔵 GPU の VRAM に割り当て）
 * OS: Ubuntu 26.04.1 LTS（Linux 7.0.0-43-generic）、CPU の周波数の
   governor は `performance`
 * ツールチェーン: rustc 1.100.1, OpenJDK 25.0.5.1, Apache Maven 3.9.12,
-  gcc と g++ 15.2.0, Go 1.26.8, .NET SDK 10.0.115, Python 3.14.4,
+  gcc と g++ 15.2.0, Go 1.26.8, .NET SDK 10.0.116, Python 3.14.4,
   PHP 8.5.4（NTS）, Ruby 3.3.8
 
 2026-11-11 までの計測結果は MacBook Air（Apple M4、macOS 27.2）で
@@ -130,9 +130,26 @@ i7-1185G7、Ubuntu 24.04）で古いバージョンを計測したものなの�
 
 `litsea (*, two-stage)` は `Segmenter::with_two_stage_learner` により
 1 つのモデルファイルで分かち書きと品詞付与を同時に行うモードで、ほかの
-litsea は分かち書きだけを行います。`lindera` は `embed-*` cargo
+litsea は分かち書きだけを行います。ここで計測した litsea 0.17.0 では、
+日本語・中国語・英語のモデルが新しいファイルなので、0.16.0 で計測した行とは
+比較できません（中国語のモデルは、GSD に加えて、同じ文を簡体字で書いた
+UD Chinese-GSDSimp でも学習しています）。韓国語のモデルは 0.16.0 と同じ
+ファイルです。0.17.0 は、two-stage の行が呼ぶ `segment_with_pos` も速くしました。
+同じモデルの韓国語の two-stage の行は、0.16.0 より 37 % 速くなっています。
+0.17.0 では、タイ語・ベトナム語・漢文のモデルも加わりました。
+これらは litsea 自身のベンチマークのコーパスで計測します。litsea の文書に
+よれば、どれも Wikisource のパブリックドメインの文書です。
+`phraratchaphongsawadan.txt` はシャムの王室年代記（Royal Autograph
+Chronicle）で、タイ語のモデルの学習のデータと同じく、句の間に空白があります。
+`viet_nam_phong_tuc.txt` は Phan Kế Bính の Việt Nam phong tục（1915 年）で、
+音節の間に空白があり、翻刻した版の綴りのまま、一部の複合語の音節をハイフンで
+つないでいます（`Phật-giáo` など）。`shiji.txt` は司馬遷の史記の 85 章で、
+漢文のモデルが学習した UD Classical_Chinese-Kyoto の文と同じく、句読点も
+空白もありません。
+
+`lindera` は `embed-*` cargo
 feature ではなく、lindera がリリースごとに公開しているビルド済み辞書
-アーカイブ（例: `lindera-ipadic-7.4.0.zip`）から辞書を読み込むため、
+アーカイブ（例: `lindera-ipadic-7.4.2.zip`）から辞書を読み込むため、
 `ipadic`・`unidic`・`unidic-cwj`・`unidic-csj`・`sudachidict`・`jumandic` に加えて
 `cc-cedict`（中国語）、`jieba`（中国語）、`ko-dic`（韓国語）の辞書も
 カバーしています。lindera 6.1.0 から、ko-dic は
@@ -143,8 +160,10 @@ MeCab に近い分かち書きをします。空白を lattice（ラティス）
 未知語を区切ります。CC-CEDICT と Jieba の辞書も、新しいソースから作り直されて
 います。これらのコーパスでのトークン数は、6.2.0 と比べて ipadic で +441、
 unidic で +166、cc-cedict で -6、jieba で +13,958、ko-dic で -257 変わります。
-ここで計測した lindera 7.4.0 は、これらのコーパスを 7.0.0 とまったく同じに
-分かち書きします。7.0.0 で計測した 8 つの辞書のどれでも、両者は同じトークンを
+lindera 7.4.0 は、これらのコーパスを 7.0.0 とまったく同じに分かち書きします。
+7.0.0 で計測した 8 つの辞書のどれでも、両者は同じトークンを書き出します。
+ここで計測した lindera 7.4.2 も同じです。そのリリースの 9 つの辞書のどれでも、
+7.4.0 のリリースの辞書で動かした 7.4.0 と、これらのコーパスで同じトークンを
 書き出します。
 
 lindera の日本語の辞書は、元の辞書がそれぞれ違います。`unidic` は UniDic
@@ -173,20 +192,20 @@ MeCab が辞書をコンパイルする前に、ソースの写しからこれ�
 その 1 行では、MeCab がラテン文字の長い語の最初の 5 文字を 1 文字ずつ切ります。
 
 `lindera (C)`・`lindera (Go)`・`lindera (Java)`・`lindera (.NET)`・
-`lindera (Python)`・`lindera (PHP)`・`lindera (Ruby)` の行は、lindera 7.4.0 を
+`lindera (Python)`・`lindera (PHP)`・`lindera (Ruby)` の行は、lindera 7.4.2 を
 各バインディングから、`lindera` の `ipadic` の行と同じ辞書で動かします。
 使うのは、lindera のリリースのアーカイブにある C API（Go のモジュールは
 これを静的にリンクします）、Maven のパッケージ `dev.lindera:lindera`、NuGet の
 パッケージ `Lindera`、PyPI のパッケージ `lindera`、lindera のリリースにある
 PHP の拡張、RubyGems のパッケージ `lindera`（拡張をソースからビルドします）
-です。C・Go・Java・.NET のバインディングは、7.4.0 では experimental です。
+です。C・Go・Java・.NET のバインディングは、7.4.2 では experimental です。
 各ベンチは 1 行に 1 回 `tokenize_surfaces`（PHP では `tokenizeSurfaces`）を
 呼び出します。これはトークンの表層形を返し、トークンの詳細（品詞や読み）は
 読みません。`Segmenter::segment` を呼ぶ Rust の行も、詳細を読みません。その
 ため、Rust の行との差は、テキストとトークンを言語の間で受け渡すといった、
 バインディングの費用になります。日本語の表では、`lindera (C)` は Rust の行と
 同じ速さで（差は両方の標準偏差の中に収まります）、ほかのバインディングは
-4 %（Go）から 37 %（Java）遅くなります。
+8 %（Go）から 38 %（Java）遅くなります。
 バインディングは Rust の crate とまったく同じに分かち書きします。それを一致の
 表で示し、UD の表には載せません。
 
@@ -311,72 +330,93 @@ GNU time（`/usr/bin/time -v`）で各反復をラップして計測したベン
 
 | トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| vaporetto | 0.7.0 | kytea jp-0.4.7-5.mod | 80.6 MB | 24,560,751 | 1,327,067 | 188.6 MB |
-| litsea (japanese) | 0.16.0 | japanese.model | 1.1 MB | 16,761,873 | 598,160 | 12.0 MB |
-| litsea (japanese, two-stage) | 0.16.0 | japanese_pos.model | 5.4 MB | 8,069,571 | 269,361 | 44.9 MB |
-| vibrato | 0.5.3 | ipadic-mecab-2.7.0 | 45.6 MB | 7,772,935 | 176,690 | 68.7 MB |
-| lindera (C) | 7.4.0 | ipadic | 45.3 MB | 6,676,631 | 269,290 | 19.8 MB |
-| lindera | 7.4.0 | ipadic | 45.3 MB | 6,582,152 | 304,457 | 18.4 MB |
-| mecab | thirdparty submodule | ipadic 2.7.0 | 50.5 MB | 6,301,678 | 215,116 | 33.0 MB |
-| lindera (Go) | 7.4.0 | ipadic | 45.3 MB | 6,295,164 | 286,477 | 27.1 MB |
-| lindera (Python) | 7.4.0 | ipadic | 45.3 MB | 6,004,597 | 303,241 | 28.3 MB |
-| lindera (PHP) | 7.4.0 | ipadic | 45.3 MB | 5,876,266 | 248,928 | 37.5 MB |
-| lindera (Ruby) | 7.4.0 | ipadic | 45.3 MB | 5,134,332 | 129,207 | 38.8 MB |
-| lindera (.NET) | 7.4.0 | ipadic | 45.3 MB | 4,742,408 | 129,494 | 60.6 MB |
-| lindera | 7.4.0 | unidic | 189.9 MB | 4,492,649 | 186,327 | 89.5 MB |
-| alyze (kuromoji) | 0.2.0 | ipadic (embedded) | 12.5 MB | 4,488,573 | 161,978 | 18.0 MB |
-| lindera (Java) | 7.4.0 | ipadic | 45.3 MB | 4,126,176 | 104,991 | 157.7 MB |
-| vibrato | 0.5.3 | unidic-cwj-3.1.1 | 684.2 MB | 3,916,410 | 140,055 | 723.4 MB |
-| lindera | 7.4.0 | sudachidict | 564.9 MB | 3,535,035 | 128,786 | 152.4 MB |
-| lindera | 7.4.0 | jumandic | 124.8 MB | 3,497,334 | 121,469 | 31.7 MB |
-| mecab | thirdparty submodule | jumandic 7.0-20130310 | 137.0 MB | 3,110,796 | 67,859 | 61.7 MB |
-| rust-tinysegmenter | 0.1.1 | - | - | 2,727,482 | 55,802 | 3.8 MB |
-| kytea | thirdparty submodule | jp-0.4.7-5.mod | 122.3 MB | 2,559,409 | 34,863 | 736.4 MB |
-| kuromoji (Lucene) | 10.6.0 | ipadic (bundled) | 8.7 MB | 2,556,940 | 52,392 | 110.8 MB |
-| kuromoji (Atilika) | kuromoji-ipadic 0.9.0 | ipadic (bundled) | 31.9 MB | 2,231,371 | 56,192 | 340.9 MB |
-| mecab | thirdparty submodule | unidic-cwj-3.1.1 | 691.0 MB | 2,174,333 | 46,898 | 354.4 MB |
-| lindera | 7.4.0 | unidic-csj | 1,264.6 MB | 1,936,406 | 44,901 | 987.4 MB |
-| lindera | 7.4.0 | unidic-cwj | 1,244.3 MB | 1,885,871 | 41,818 | 967.7 MB |
-| sudachi.rs (mode C) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,746,766 | 38,488 | 173.4 MB |
-| sudachi.rs (mode B) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,660,387 | 43,375 | 176.2 MB |
-| sudachi.rs (mode A) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,642,874 | 29,407 | 176.1 MB |
-| vibrato | 0.5.3 | unidic-cwj-3.1.1+compact-dual | 286.4 MB | 1,566,363 | 25,372 | 325.8 MB |
-| mecab | thirdparty submodule | unidic-cwj-202512 | 1,252.8 MB | 1,449,137 | 28,461 | 459.5 MB |
-| sudachi (mode C) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 772,657 | 19,712 | 561.3 MB |
-| sudachi (mode B) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 771,645 | 18,599 | 563.2 MB |
-| sudachi (mode A) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 768,656 | 18,894 | 564.3 MB |
+| vaporetto | 0.7.0 | kytea jp-0.4.7-5.mod | 80.6 MB | 24,301,938 | 1,487,095 | 188.7 MB |
+| litsea (japanese) | 0.17.0 | japanese.model | 2.3 MB | 17,038,497 | 966,197 | 22.6 MB |
+| litsea (japanese, two-stage) | 0.17.0 | japanese_pos.model | 7.8 MB | 9,313,473 | 437,846 | 61.4 MB |
+| vibrato | 0.5.3 | ipadic-mecab-2.7.0 | 45.6 MB | 7,452,272 | 505,410 | 68.7 MB |
+| lindera (C) | 7.4.2 | ipadic | 45.3 MB | 6,541,739 | 411,524 | 20.6 MB |
+| lindera | 7.4.2 | ipadic | 45.3 MB | 6,531,103 | 450,670 | 18.4 MB |
+| mecab | thirdparty submodule | ipadic 2.7.0 | 50.5 MB | 6,256,437 | 387,919 | 33.6 MB |
+| lindera (Go) | 7.4.2 | ipadic | 45.3 MB | 6,031,468 | 490,519 | 27.4 MB |
+| lindera (PHP) | 7.4.2 | ipadic | 45.3 MB | 5,930,570 | 363,266 | 38.1 MB |
+| lindera (Python) | 7.4.2 | ipadic | 45.3 MB | 5,913,566 | 376,842 | 29.6 MB |
+| lindera (Ruby) | 7.4.2 | ipadic | 45.3 MB | 5,016,058 | 267,968 | 39.0 MB |
+| lindera (.NET) | 7.4.2 | ipadic | 45.3 MB | 4,639,441 | 236,981 | 61.5 MB |
+| lindera | 7.4.2 | unidic | 189.9 MB | 4,558,205 | 294,497 | 90.9 MB |
+| alyze (kuromoji) | 0.2.0 | ipadic (embedded) | 12.5 MB | 4,405,850 | 218,455 | 17.9 MB |
+| lindera (Java) | 7.4.2 | ipadic | 45.3 MB | 4,028,610 | 249,441 | 157.2 MB |
+| lindera | 7.4.2 | sudachidict | 564.9 MB | 3,622,132 | 260,137 | 155.1 MB |
+| vibrato | 0.5.3 | unidic-cwj-3.1.1 | 684.2 MB | 3,540,340 | 231,108 | 723.2 MB |
+| lindera | 7.4.2 | jumandic | 124.8 MB | 3,447,851 | 200,342 | 32.0 MB |
+| mecab | thirdparty submodule | jumandic 7.0-20130310 | 137.0 MB | 3,070,184 | 160,540 | 65.5 MB |
+| rust-tinysegmenter | 0.1.1 | - | - | 2,696,898 | 81,257 | 3.9 MB |
+| kuromoji (Lucene) | 10.6.0 | ipadic (bundled) | 8.7 MB | 2,468,865 | 115,562 | 111.1 MB |
+| kytea | thirdparty submodule | jp-0.4.7-5.mod | 122.3 MB | 2,423,604 | 109,155 | 736.2 MB |
+| mecab | thirdparty submodule | unidic-cwj-3.1.1 | 691.0 MB | 2,248,838 | 168,071 | 371.4 MB |
+| lindera | 7.4.2 | unidic-csj | 1,264.6 MB | 2,169,912 | 166,549 | 1,029.9 MB |
+| lindera | 7.4.2 | unidic-cwj | 1,244.3 MB | 2,149,741 | 156,938 | 1,009.6 MB |
+| kuromoji (Atilika) | kuromoji-ipadic 0.9.0 | ipadic (bundled) | 31.9 MB | 2,144,181 | 99,946 | 340.7 MB |
+| sudachi.rs (mode C) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,683,700 | 103,300 | 175.9 MB |
+| sudachi.rs (mode B) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,596,000 | 77,993 | 178.4 MB |
+| sudachi.rs (mode A) | git tag `v0.7.0` | sudachi-dictionary-20261015-core | 192.9 MB | 1,575,250 | 96,217 | 178.5 MB |
+| vibrato | 0.5.3 | unidic-cwj-3.1.1+compact-dual | 286.4 MB | 1,469,344 | 62,800 | 325.8 MB |
+| mecab | thirdparty submodule | unidic-cwj-202512 | 1,252.8 MB | 1,428,703 | 100,650 | 485.0 MB |
+| sudachi (mode C) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 767,520 | 33,828 | 566.0 MB |
+| sudachi (mode B) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 765,427 | 32,003 | 566.5 MB |
+| sudachi (mode A) | 0.8.2 | sudachi-dictionary-20261015-core | 192.9 MB | 760,865 | 32,696 | 568.3 MB |
 
 ### 韓国語（`mujeong.txt`、320,850 文字）
 
 | トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| litsea (korean) | 0.16.0 | korean.model | 0.1 MB | 23,836,303 | 942,933 | 4.1 MB |
-| litsea (korean, two-stage) | 0.16.0 | korean_pos.model | 3.9 MB | 7,601,592 | 238,145 | 32.3 MB |
-| lindera | 7.4.0 | ko-dic | 81.6 MB | 3,467,366 | 51,154 | 83.3 MB |
-| mecab | thirdparty submodule | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 3,372,183 | 109,107 | 67.4 MB |
-| alyze (nori) | 0.2.0 | mecab-ko-dic (embedded) | 43.2 MB | 2,560,251 | 78,076 | 47.2 MB |
-| mecab-ko | 0.996-ko-0.9.2 | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 1,637,501 | 81,288 | 67.3 MB |
-| nori (Lucene) | 10.6.0 | mecab-ko-dic (bundled) | 23.9 MB | 1,339,937 | 34,423 | 156.9 MB |
+| litsea (korean) | 0.17.0 | korean.model | 0.1 MB | 25,802,613 | 1,466,282 | 4.2 MB |
+| litsea (korean, two-stage) | 0.17.0 | korean_pos.model | 3.9 MB | 10,381,415 | 427,997 | 32.7 MB |
+| mecab | thirdparty submodule | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 3,518,208 | 176,061 | 70.2 MB |
+| lindera | 7.4.2 | ko-dic | 81.6 MB | 3,434,720 | 195,618 | 83.7 MB |
+| alyze (nori) | 0.2.0 | mecab-ko-dic (embedded) | 43.2 MB | 2,532,907 | 109,634 | 47.9 MB |
+| mecab-ko | 0.996-ko-0.9.2 | mecab-ko-dic 2.1.1-20180720 | 96.7 MB | 1,600,837 | 116,699 | 70.2 MB |
+| nori (Lucene) | 10.6.0 | mecab-ko-dic (bundled) | 23.9 MB | 1,281,120 | 58,230 | 157.8 MB |
 
 ### 中国語（`rulin_waishi.txt`、328,153 文字）
 
 | トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| jieba-rs | 0.12.0 | dict.txt (embedded) | 5.3 MB | 44,831,959 | 2,030,084 | 43.9 MB |
-| jieba-rs | 0.12.0 | dict.txt.big | 8.7 MB | 25,019,783 | 763,496 | 64.2 MB |
-| litsea (chinese) | 0.16.0 | chinese.model | 1.9 MB | 15,979,805 | 652,558 | 19.2 MB |
-| lindera | 7.4.0 | cc-cedict | 22.1 MB | 14,092,169 | 755,041 | 9.8 MB |
-| lindera | 7.4.0 | jieba | 49.0 MB | 10,356,108 | 590,390 | 22.4 MB |
-| litsea (chinese, two-stage) | 0.16.0 | chinese_pos.model | 8.0 MB | 6,120,710 | 111,519 | 56.0 MB |
-| alyze (smartcn) | 0.2.0 | smartcn (embedded) | 4.5 MB | 5,301,409 | 207,899 | 22.1 MB |
+| jieba-rs | 0.12.0 | dict.txt (embedded) | 5.3 MB | 43,856,941 | 1,982,356 | 44.0 MB |
+| jieba-rs | 0.12.0 | dict.txt.big | 8.7 MB | 24,369,722 | 1,404,733 | 64.2 MB |
+| litsea (chinese) | 0.17.0 | chinese.model | 2.2 MB | 19,698,972 | 1,030,495 | 20.9 MB |
+| lindera | 7.4.2 | cc-cedict | 22.1 MB | 14,012,281 | 1,023,803 | 9.8 MB |
+| lindera | 7.4.2 | jieba | 49.0 MB | 10,092,631 | 894,550 | 22.4 MB |
+| litsea (chinese, two-stage) | 0.17.0 | chinese_pos.model | 11.4 MB | 8,358,399 | 250,211 | 88.9 MB |
+| alyze (smartcn) | 0.2.0 | smartcn (embedded) | 4.5 MB | 5,108,592 | 281,409 | 22.0 MB |
 
 ### 英語（`pride_and_prejudice.txt`、677,531 文字）
 
 | トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| alyze (UAX #29) | 0.2.0 | - | - | 317,556,251 | 25,064,356 | 3.0 MB |
-| litsea (english) | 0.16.0 | english.model | 0.1 MB | 32,746,275 | 1,062,779 | 4.6 MB |
-| litsea (english, two-stage) | 0.16.0 | english_pos.model | 2.9 MB | 11,975,372 | 351,282 | 23.7 MB |
+| alyze (UAX #29) | 0.2.0 | - | - | 308,471,189 | 26,715,744 | 3.0 MB |
+| litsea (english) | 0.17.0 | english.model | 0.3 MB | 27,671,518 | 1,513,904 | 5.7 MB |
+| litsea (english, two-stage) | 0.17.0 | english_pos.model | 3.2 MB | 16,459,306 | 779,591 | 26.3 MB |
+
+### タイ語（`phraratchaphongsawadan.txt`、333,568 文字）
+
+| トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| litsea (thai) | 0.17.0 | thai.model | 1.1 MB | 20,803,509 | 1,155,940 | 12.1 MB |
+| litsea (thai, two-stage) | 0.17.0 | thai_pos.model | 4.1 MB | 11,388,728 | 561,080 | 27.9 MB |
+
+### ベトナム語（`viet_nam_phong_tuc.txt`、528,883 文字）
+
+| トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| litsea (vietnamese) | 0.17.0 | vietnamese.model | 0.7 MB | 15,266,542 | 727,183 | 8.4 MB |
+| litsea (vietnamese, two-stage) | 0.17.0 | vietnamese_pos.model | 2.3 MB | 10,423,947 | 398,427 | 16.6 MB |
+
+### 漢文（`shiji.txt`、329,415 文字）
+
+| トークナイザ | バージョン | 辞書・モデル | 辞書・モデルサイズ | 速度 [chars/sec] | 標準偏差 | ピークメモリ |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| litsea (classical chinese) | 0.17.0 | classical_chinese.model | 1.1 MB | 21,664,643 | 1,187,039 | 11.7 MB |
+| litsea (classical chinese, two-stage) | 0.17.0 | classical_chinese_pos.model | 5.6 MB | 7,448,783 | 323,685 | 44.9 MB |
 
 これらの数値は計測環境（CPU、メモリ帯域、OS スケジューラ、JIT/JVM の
 ウォームアップ）に大きく依存するため、絶対的なベンチマークとしてでは
@@ -386,7 +426,7 @@ GNU time（`/usr/bin/time -v`）で各反復をラップして計測したベン
 
 ## 分割の精度
 
-2026-12-10 に上と同じ環境で、`./segment_all.sh` で計測しました。各トークナイザは、
+2026-12-12 に上と同じ環境で、`./segment_all.sh` で計測しました。各トークナイザは、
 速度の表と同じ実行ファイル・同じ設定で分かち書きします。`BENCH_TOKENS=<ファイル>` を
 付けて実行すると、各ベンチは時間を測るループの後に入力をもう一度分かち書きして
 トークンを書き出し、`segmentation.py` がそれを採点します。
@@ -599,14 +639,22 @@ SudachiDict 20260723 で、Sudachi の分割モードを使わずに分割しま
 （UD）の r2.19 の treebank です。並行 treebank の
 [UD_Japanese-PUD](https://github.com/UniversalDependencies/UD_Japanese-PUD)、
 [UD_Chinese-PUD](https://github.com/UniversalDependencies/UD_Chinese-PUD)、
-[UD_English-PUD](https://github.com/UniversalDependencies/UD_English-PUD) の
-評価用データ（各 1,000 文、ニュースと Wikipedia の文、CC BY-SA 3.0）と、
+[UD_English-PUD](https://github.com/UniversalDependencies/UD_English-PUD)、
+[UD_Thai-PUD](https://github.com/UniversalDependencies/UD_Thai-PUD) の
+評価用データ（各 1,000 文、ニュースと Wikipedia の文、CC BY-SA 3.0）、
 [UD_Korean-Kaist](https://github.com/UniversalDependencies/UD_Korean-Kaist) の
-評価用データ（ニュース・小説・学術の 2,287 文、CC BY-SA 4.0）を使います。
+評価用データ（ニュース・小説・学術の 2,287 文、CC BY-SA 4.0）、
+[UD_Vietnamese-TueCL](https://github.com/UniversalDependencies/UD_Vietnamese-TueCL)
+の評価用データ（OPUS の字幕・講演・教育動画の 100 文、CC BY-SA 4.0）、
+[UD_Classical_Chinese-TueCL](https://github.com/UniversalDependencies/UD_Classical_Chinese-TueCL)
+の評価用データ（荘子の逍遙遊の 100 文、CC BY-SA 4.0）を使います。
 `./download_resources.sh` が取得し、このリポジトリには含めていません。どれも、
-litsea のモデル（UD Japanese-GSD、Korean-GSD、Chinese-GSD、English-EWT で学習）と、
+litsea のモデル（UD Japanese-GSD、Korean-GSD、Chinese-GSD と GSDSimp、
+English-EWT、Thai-TUD、Vietnamese-VTB、Classical_Chinese-Kyoto で学習）と、
 lindera の jieba の辞書（UD Chinese-GSD と GSDSimp で学習）の学習データには
-含まれていません。
+含まれていません。ただし、litsea の文書は UD_Vietnamese-TueCL での値を載せて
+おり、VTB の dev を学習に入れたベトナム語のモデルと入れないモデルを、その上で
+比べています。
 
 UD の単位は統語上の語で、語の分け方の細部は言語ごとの文書に任せています（UD の
 [分割の指針](https://universaldependencies.org/u/overview/tokenization.html)）。
@@ -632,8 +680,9 @@ UD の単位は統語上の語で、語の分け方の細部は言語ごとの�
 すべて短単位の区切りで、長単位の区切りのすべてで切るトークナイザは、基準が
 何であれ、短単位と長単位の間の細かさで分割しています。粗い層の適合率と、文節の
 F 値は載せません。どのトークナイザもこれらの層より細かく切るので、これらの値は
-誤りではなく、どこまで細かく切るかを表すだけだからです。層が 1 つの中国語と、
-語とトークンを持つ英語は、UD の語の適合率・再現率・F 値で示します。
+誤りではなく、どこまで細かく切るかを表すだけだからです。層が 1 つの中国語・
+タイ語・ベトナム語・漢文と、語とトークンを持つ英語は、UD の語の適合率・
+再現率・F 値で示します。
 
 表は、最初の層（短単位・形態素・語）の F 値の高い順に並べます。これはその層の
 基準に近い順で、優劣の順位ではありません。日本語と韓国語で、基準の違う
@@ -692,7 +741,8 @@ F 値は載せません。どのトークナイザもこれらの層より細か
 * 中国語: UD_Chinese-PUD は繁体字で、Google が注釈を付けました。UD の
   [中国語の分割の文書](https://universaldependencies.org/zh/tokenization.html)
   には、この treebank の分割の基準の説明がありません。litsea と `lindera` の
-  `jieba` は、同じく Google が注釈を付けた UD Chinese-GSD で学習しています。
+  `jieba` は、同じく Google が注釈を付けた UD Chinese-GSD と、同じ文を簡体字で
+  書いた GSDSimp で学習しています。
   CC-CEDICT は分割の基準を持たない語の一覧で、smartcn は簡体字専用です。
   jieba-rs が埋め込む jieba の `dict.txt` は簡体字で、`dict.txt.big` はその語の
   繁体字の形などを足したものです。
@@ -700,6 +750,23 @@ F 値は載せません。どのトークナイザもこれらの層より細か
   縮約（do + n't、's）と、ハイフンでつないだ語の多く（search、-、engine）を
   語に分け、略語（U.S.）は分けません。「F 値」の列はこの語で、「F 値（トークン）」
   の列は分ける前のトークン（don't）で採点します。後者は UAX #29 の分け方です。
+* タイ語: UD_Thai-PUD の語は空白を含まず、句の間の空白は語ではありません。
+  litsea は空白を 1 つのトークンとして出し、それは句読点と同じく除きます。
+  UD Thai-TUD で学習した litsea のタイ語のモデルは、PUD の
+  語より細かく切ります。採点するトークンは 23,652 と 23,473 で、正解の
+  22,046 語より多く、そのため適合率が再現率より低くなります。litsea の文書も、
+  PUD で同じ傾向を報告しています。
+* ベトナム語: UD のベトナム語は語の中の音節の間にも空白を書くので、語が空白を
+  含むことがあります（thức ăn）。UD_Vietnamese-TueCL の採点する 1,669 語の
+  うち 375 語がそうです。litsea は、空白ごとに、そこで語が終わるかを決めます。
+  評価用データは小さく、2 つの行の差は一致した語にして 4 語（1,458 語と
+  1,462 語）です。行の間の 0.数ポイントの差は、ばらつきの範囲です。
+* 漢文: UD の漢文の語は、ほぼすべてが 1 字です。句読点の無い
+  UD_Classical_Chinese-TueCL の 648 語のうち 631 語が 1 字で、1 字ずつ切る
+  だけでも F 値は 96.04 %（適合率 94.74 %、再現率 97.38 %）になります。2 つの
+  行の差は、一致した語にして 4 語（630 語と 634 語）です。
+  UD_Classical_Chinese-Kyoto の評価用データは使いません。litsea のモデルが
+  学習した train と同じ作品を含むので、精度を高く見せてしまうためです。
 
 #### 日本語、UD_Japanese-PUD r2.19（短単位、長単位、文節）
 
@@ -714,8 +781,8 @@ F 値は載せません。どのトークナイザもこれらの層より細か
 | lindera | unidic-cwj | 98.46 | 98.86 | 67.02 | 99.98 | 99.97 |
 | lindera | unidic | 98.36 | 98.78 | 66.79 | 99.98 | 99.98 |
 | lindera | unidic-csj | 98.23 | 98.77 | 66.91 | 99.96 | 99.97 |
-| litsea (japanese) | japanese.model | 97.57 | 99.00 | 67.17 | 99.75 | 99.71 |
-| litsea (japanese, two-stage) | japanese_pos.model | 97.51 | 98.95 | 67.12 | 99.76 | 99.71 |
+| litsea (japanese, two-stage) | japanese_pos.model | 97.95 | 99.17 | 67.36 | 99.81 | 99.74 |
+| litsea (japanese) | japanese.model | 97.91 | 99.17 | 67.44 | 99.82 | 99.75 |
 | sudachi.rs (mode B) | sudachi-dictionary-20261015-core | 95.31 | 99.79 | 70.88 | 99.92 | 99.94 |
 | sudachi (mode B) | sudachi-dictionary-20261015-core | 95.04 | 99.79 | 70.97 | 99.93 | 99.94 |
 | sudachi.rs (mode C) | sudachi-dictionary-20261015-core | 94.68 | 99.81 | 71.50 | 99.91 | 99.94 |
@@ -749,8 +816,8 @@ F 値は載せません。どのトークナイザもこれらの層より細か
 
 | トークナイザ | 辞書・モデル | 適合率 [%] | 再現率 [%] | F 値 [%] |
 | --- | --- | ---: | ---: | ---: |
-| litsea (chinese) | chinese.model | 85.22 | 88.00 | 86.59 |
-| litsea (chinese, two-stage) | chinese_pos.model | 85.03 | 88.08 | 86.52 |
+| litsea (chinese, two-stage) | chinese_pos.model | 85.07 | 88.31 | 86.66 |
+| litsea (chinese) | chinese.model | 85.05 | 88.15 | 86.57 |
 | lindera | jieba | 82.53 | 88.80 | 85.55 |
 | jieba-rs | dict.txt.big | 83.69 | 77.95 | 80.72 |
 | lindera | cc-cedict | 79.37 | 81.69 | 80.51 |
@@ -761,9 +828,30 @@ F 値は載せません。どのトークナイザもこれらの層より細か
 
 | トークナイザ | 辞書・モデル | 適合率 [%] | 再現率 [%] | F 値 [%] | F 値（トークン） [%] |
 | --- | --- | ---: | ---: | ---: | ---: |
-| litsea (english, two-stage) | english_pos.model | 99.71 | 99.73 | 99.72 | 98.98 |
-| litsea (english) | english.model | 99.62 | 99.64 | 99.63 | 98.89 |
+| litsea (english, two-stage) | english_pos.model | 99.85 | 99.84 | 99.85 | 99.10 |
+| litsea (english) | english.model | 99.79 | 99.75 | 99.77 | 99.03 |
 | alyze (UAX #29) | - | 98.70 | 98.66 | 98.68 | 99.34 |
+
+#### タイ語、UD_Thai-PUD r2.19
+
+| トークナイザ | 辞書・モデル | 適合率 [%] | 再現率 [%] | F 値 [%] |
+| --- | --- | ---: | ---: | ---: |
+| litsea (thai, two-stage) | thai_pos.model | 77.48 | 82.49 | 79.91 |
+| litsea (thai) | thai.model | 76.90 | 82.50 | 79.61 |
+
+#### ベトナム語、UD_Vietnamese-TueCL r2.19 test
+
+| トークナイザ | 辞書・モデル | 適合率 [%] | 再現率 [%] | F 値 [%] |
+| --- | --- | ---: | ---: | ---: |
+| litsea (vietnamese, two-stage) | vietnamese_pos.model | 85.05 | 87.60 | 86.30 |
+| litsea (vietnamese) | vietnamese.model | 84.97 | 87.36 | 86.14 |
+
+#### 漢文、UD_Classical_Chinese-TueCL r2.19 test
+
+| トークナイザ | 辞書・モデル | 適合率 [%] | 再現率 [%] | F 値 [%] |
+| --- | --- | ---: | ---: | ---: |
+| litsea (classical chinese, two-stage) | classical_chinese_pos.model | 96.21 | 97.84 | 97.02 |
+| litsea (classical chinese) | classical_chinese.model | 95.89 | 97.22 | 96.55 |
 
 ## ライセンス
 

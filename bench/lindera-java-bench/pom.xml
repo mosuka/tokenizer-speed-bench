@@ -20,7 +20,7 @@
     <dependency>
       <groupId>dev.lindera</groupId>
       <artifactId>lindera</artifactId>
-      <version>7.4.0</version>
+      <version>7.4.2</version>
     </dependency>
   </dependencies>
   <build>
