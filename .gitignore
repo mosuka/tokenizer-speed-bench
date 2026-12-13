@@ -10,6 +10,9 @@ __pycache__/
 a.out
 classpath.txt
 
+# Records of the URL each resource was fetched from (download_resources.sh)
+*.url
+
 sudachi-dictionary-20210802
 sudachi-dictionary-20210802-core.zip
 sudachi-dictionary-20261015

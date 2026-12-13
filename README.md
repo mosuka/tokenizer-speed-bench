@@ -18,6 +18,14 @@ The following commands prepare resources (e.g. model data) and compile source co
 % ./compile_all.sh
 ```
 
+After the versions of the tokenizers or their resources change (for example
+after `git pull`), run `./download_resources.sh` and `./compile_all.sh` again.
+For each resource whose name does not hold its version (litsea's models and
+corpora, lindera's dictionaries, C library and PHP extension, the Universal
+Dependencies data and vibrato's dictionaries), `./download_resources.sh`
+records the URL it was fetched from in `<name>.url` next to it, and fetches it
+again when that URL changes or when an earlier download did not finish.
+
 The scripts run on Linux and on macOS (the mecab-ko build and the benches of
 lindera's bindings have been checked only on Linux); the results below are
 measured on Linux. Install Rust and the following packages before running the
