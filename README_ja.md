@@ -19,6 +19,14 @@
 % ./compile_all.sh
 ```
 
+トークナイザやリソースの版が変わった後（`git pull` の後など）は、
+`./download_resources.sh` と `./compile_all.sh` を流し直します。
+`./download_resources.sh` は、名前に版を含まないリソース（litsea の
+モデルとコーパス、lindera の辞書・C ライブラリ・PHP 拡張、Universal
+Dependencies のデータ、vibrato の辞書）の取得元の URL を、隣の
+`<名前>.url` に記録し、その URL が変わったときと、前の取得が終わらなかった
+ときに取り直します。
+
 スクリプトは Linux と macOS で動きます（mecab-ko のビルドと、lindera の
 バインディングのベンチは Linux でだけ確かめています）。下の結果は Linux で
 計測しています。
